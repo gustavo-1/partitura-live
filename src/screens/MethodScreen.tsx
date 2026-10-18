@@ -61,10 +61,11 @@ const PRINCIPLES: Principle[] = [
       'Bons leitores olham à frente do que tocam (a “distância olho-mão”) e reconhecem grupos de notas — intervalos, acordes, escalas — com menos fixações. Prática específica de leitura explica boa parte da diferença entre leitores, e a memória de trabalho também conta.',
     inApp: [
       'Leitura por intervalos (passo/salto, direção) e notas-guia (Dó central, Sol, Fá).',
+      'Treino de notas-guia: um mapa que liga cada linha e espaço da pauta à tecla, e etapas que só avançam com domínio (11 de 12 certas, sem demorar) — das notas-guia às vizinhas, aos saltos, à pauta inteira e às linhas suplementares.',
       'Leitura à primeira vista com melodias novas geradas no seu nível, todos os dias.',
       'Nas etapas finais de cada música, as dicas no teclado somem: você lê a partitura de verdade.',
     ],
-    refs: [10, 11, 12],
+    refs: [10, 11, 12, 18, 19],
   },
   {
     icon: '🔁',
@@ -106,6 +107,8 @@ const REFS: { n: number; text: string; url?: string }[] = [
   { n: 15, text: 'Bandura, A., & Schunk, D. H. (1981). Cultivating competence, self-efficacy, and intrinsic interest through proximal self-motivation. Journal of Personality and Social Psychology, 41(3), 586–598.' },
   { n: 16, text: 'Sailer, M., & Homner, L. (2020). The gamification of learning: a meta-analysis. Educational Psychology Review, 32, 77–112.', url: 'https://doi.org/10.1007/s10648-019-09498-w' },
   { n: 17, text: 'Ryan, R. M., & Deci, E. L. (2000). Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being. American Psychologist, 55(1), 68–78.' },
+  { n: 18, text: 'Clark, F., Goss, L., & Holland, S. The Music Tree (método de piano). Alfred/Summy-Birchard — leitura a partir de notas de referência (landmarks) e por intervalos.' },
+  { n: 19, text: 'Bloom, B. S. (1968). Learning for mastery. Evaluation Comment, 1(2), 1–12 — avançar só depois de dominar a etapa.' },
 ];
 
 export default function MethodScreen() {

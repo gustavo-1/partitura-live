@@ -2854,3 +2854,82 @@ a.chip-btn {
 .fidelity.low {
   border-color: color-mix(in srgb, var(--bad) 60%, var(--line));
 }
+
+/* notas-guia: mapa pauta ↔ teclado e treino */
+.guide-map-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.guide-staff {
+  display: block;
+  user-select: none;
+}
+.guide-pick {
+  cursor: pointer;
+}
+.guide-steps ol {
+  margin: 6px 0 0;
+  padding-left: 20px;
+}
+.guide-steps li + li {
+  margin-top: 4px;
+}
+.guide-big {
+  font-size: 22px;
+}
+.guide-explain {
+  background: var(--accent-soft);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.guide-meter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin-top: 4px;
+}
+.guide-meter .dots {
+  display: inline-flex;
+  gap: 4px;
+}
+.guide-meter .dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+}
+.guide-meter .dots i.on {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.guide-meter .dots i.miss {
+  background: var(--bad);
+  border-color: var(--bad);
+}
+.guide-stages .chip-btn.done:not(.on) {
+  background: var(--ok-soft);
+  border-color: transparent;
+  color: var(--ok);
+}
+.guide-stages .chip-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.guide-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.banner.ok {
+  background: var(--ok-soft);
+  align-items: center;
+}
+.guide-halo {
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}

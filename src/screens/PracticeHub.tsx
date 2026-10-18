@@ -9,6 +9,12 @@ import { dueCount } from '../practice/review';
 
 const TOOLS: { href: string; icon: string; title: string; desc: string; counter?: string }[] = [
   {
+    href: '/treino/notas-guia',
+    icon: '🗺️',
+    title: 'Notas-guia: da pauta para a tecla',
+    desc: 'Para quem trava ao ver uma nota no meio das linhas. Um mapa que liga cada linha e espaço à tecla, e um treino em etapas: poucas notas de referência e o resto contando degraus. Mão direita e esquerda.',
+  },
+  {
     href: '/treino/leitura',
     icon: '👀',
     title: 'Leitura de notas',

@@ -25,6 +25,7 @@ Funciona no navegador do celular, tablet ou computador, pode ser **instalado com
 | 🎯 **Prática focada** | O app aponta os compassos com mais erros; você repete o trecho até sair **3 vezes seguidas sem erro** e só então acelera. |
 | 🧠 **Revisão do dia** | ~3 minutos misturando leitura das notas que estão no ponto de revisar (caixas de Leitner), perguntas de lições antigas, ritmo e ouvido. |
 | 👂 **Tocar de ouvido** | Ouça uma melodia curta, toque de volta e depois veja como ela se escreve (som antes do símbolo). Na trilha e como treino com 5 níveis. |
+| 🗺️ **Notas-guia** | Para quem trava ao ver uma nota no meio das linhas. **Mapa**: a pauta de 11 linhas (as duas claves e o Dó central no meio) alinhada às teclas — toque numa linha, espaço ou tecla e veja a nota, onde fica e como achá-la. **Treino em etapas** para cada clave (notas-guia → vizinhas → saltos → pauta inteira → suplementares): responda tocando a tecla (tela, microfone ou MIDI); ao errar, o app mostra o caminho em degraus a partir da nota-guia mais perto e pede para tocar a certa; perguntas inversas (tecla → pauta); a etapa seguinte só abre com 11 de 12 certas e sem demorar. |
 | 🃏 **Treino de leitura** | Cartões com notas na pauta que se adaptam: as notas que você erra, demora ou que "venceram" a data de revisão aparecem mais (repetição espaçada). Mapa de calor das notas. |
 | ✨ **Leitura à primeira vista** | Exercícios novos gerados no seu nível, infinitos. |
 | 🥁 **Treino de ritmo** | Leia e bata ritmos com o metrônomo (toque na tela, barra de espaço ou qualquer tecla do piano). |

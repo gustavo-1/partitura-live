@@ -57,6 +57,8 @@ export interface Progress {
   totals?: Record<string, number>;
   /** proteções de sequência guardadas (cobrem um dia sem prática cada) */
   freezes?: number;
+  /** treino de notas-guia: quantas etapas já dominou em cada clave */
+  guide?: { treble?: number; bass?: number };
   updatedAt: number;
 }
 
@@ -304,6 +306,15 @@ export function recordNoteRead(key: string, correct: boolean, ms: number) {
   if (Math.random() < 0.2) checkBadges();
 }
 
+/** Notas-guia: marca uma etapa como dominada (desbloqueia a seguinte). */
+export function completeGuideStage(clef: 'treble' | 'bass', stage: number) {
+  progress.set((p) => {
+    const cur = p.guide?.[clef] ?? 0;
+    if (stage + 1 <= cur) return p;
+    return { ...p, guide: { ...p.guide, [clef]: stage + 1 }, updatedAt: Date.now() };
+  });
+}
+
 /** Atividade concluída fora da trilha (revisão, ouvido, ritmo, primeira vista, trecho firmado). */
 export function recordActivity(key: 'reviews' | 'echo' | 'rhythm' | 'sight' | 'focus', xp: number) {
   bumpDay(key);
@@ -403,6 +414,10 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
       [...new Set([...Object.keys(a.totals ?? {}), ...Object.keys(b.totals ?? {})])].map((k) => [k, Math.max((a.totals ?? {})[k] ?? 0, (b.totals ?? {})[k] ?? 0)]),
     ),
     freezes: sa.lastDay >= sb.lastDay ? (a.freezes ?? 0) : (b.freezes ?? 0),
+    guide: {
+      treble: Math.max(a.guide?.treble ?? 0, b.guide?.treble ?? 0),
+      bass: Math.max(a.guide?.bass ?? 0, b.guide?.bass ?? 0),
+    },
     updatedAt: Math.max(a.updatedAt, b.updatedAt ?? 0),
   };
 }

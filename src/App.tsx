@@ -25,6 +25,7 @@ const Player = lazy(() => import('./screens/Player'));
 const LessonScreen = lazy(() => import('./screens/LessonScreen'));
 const SongDetail = lazy(() => import('./screens/SongDetail'));
 const NoteDrill = lazy(() => import('./screens/NoteDrill'));
+const NoteMap = lazy(() => import('./screens/NoteMap'));
 const RhythmDrill = lazy(() => import('./screens/RhythmDrill'));
 const DetectorScreen = lazy(() => import('./screens/DetectorScreen'));
 const SightReading = lazy(() => import('./screens/SightReading'));
@@ -98,6 +99,7 @@ export function App() {
       break;
     case 'treino':
       if (second === 'leitura') page = <NoteDrill query={route.query} />;
+      else if (second === 'notas-guia') page = <NoteMap query={route.query} />;
       else if (second === 'ritmo') page = <RhythmDrill />;
       else if (second === 'detector') page = <DetectorScreen />;
       else if (second === 'leitura-primeira-vista') page = <SightReading />;

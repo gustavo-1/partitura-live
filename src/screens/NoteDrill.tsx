@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ReadCards } from './lesson/activities';
 import { Icon } from '../components/Icon';
 import { MicButton, MicHelp, Seg, Toggle } from '../components/ui';
-import { back } from '../lib/router';
+import { back, navigate } from '../lib/router';
 import { useStore } from '../lib/store';
 import { progress } from '../state/progress';
 import { settings } from '../state/settings';
@@ -61,6 +61,18 @@ export default function NoteDrill({ query }: { query?: URLSearchParams }) {
         <MicButton compact />
       </div>
       <MicHelp />
+      {!running && (
+        <button className="card review-cta" style={{ marginBottom: 12 }} onClick={() => navigate('/treino/notas-guia')}>
+          <span className="review-ic-sm">🗺️</span>
+          <span style={{ flex: 1, textAlign: 'left' }}>
+            <b>Trava para achar a nota no meio das linhas?</b>
+            <span className="small muted" style={{ display: 'block' }}>
+              Aprenda pelas notas-guia: um mapa da pauta ligado ao teclado e um treino em etapas.
+            </span>
+          </span>
+          <Icon name="next" size={18} />
+        </button>
+      )}
       {!running ? (
         <div className="card">
           <div className="field">
