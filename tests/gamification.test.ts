@@ -69,6 +69,17 @@ describe('missões do dia', () => {
     // sem amigos, nunca a missão social
     for (let d = 1; d <= 28; d++) expect(pickQuests(`2026-02-${String(d).padStart(2, '0')}`, 0, p)).not.toContain('social');
   });
+  it('violão: só missões do violão (ou comuns), uma de cada grupo', () => {
+    const p = progress.get();
+    for (let d = 1; d <= 28; d++) {
+      const ids = pickQuests(`2026-03-${String(d).padStart(2, '0')}`, 2, p, 'violao');
+      const defs = ids.map((id) => QUESTS.find((q) => q.id === id)!);
+      expect(defs.map((q) => q.group)).toEqual(['review', 'learn', 'extra']);
+      defs.forEach((q) => expect(q.inst === undefined || q.inst === 'violao').toBe(true));
+      // e o piano nunca recebe missão de violão
+      pickQuests(`2026-03-${String(d).padStart(2, '0')}`, 2, p, 'piano').forEach((id) => expect(QUESTS.find((q) => q.id === id)!.inst).not.toBe('violao'));
+    }
+  });
   it('contadores do dia alimentam o progresso das missões', () => {
     bumpDay('notes', 7);
     recordNoteRead('treble:60', true, 900);

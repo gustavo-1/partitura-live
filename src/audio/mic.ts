@@ -4,6 +4,8 @@ import { NoteDetector, type DetectorFrame } from './detector';
 export type MicState = 'off' | 'starting' | 'on' | 'denied' | 'error' | 'unsupported';
 
 type FrameListener = (f: DetectorFrame) => void;
+/** amostras cruas (as últimas `buf.length`), para o afinador e a detecção de uma nota só */
+type SampleListener = (buf: Float32Array, sampleRate: number, time: number) => void;
 type StateListener = (s: MicState) => void;
 
 /** Captura o microfone e roda o detector de notas continuamente. */
@@ -21,6 +23,8 @@ class MicListener {
   private buf: Float32Array<ArrayBuffer> | null = null;
   private timer: number | null = null;
   private frameListeners = new Set<FrameListener>();
+  private sampleListeners = new Set<SampleListener>();
+  private notesPaused = 0;
   private stateListeners = new Set<StateListener>();
 
   get supported(): boolean {
@@ -30,6 +34,21 @@ class MicListener {
   onFrame(fn: FrameListener): () => void {
     this.frameListeners.add(fn);
     return () => this.frameListeners.delete(fn);
+  }
+
+  onSamples(fn: SampleListener): () => void {
+    this.sampleListeners.add(fn);
+    return () => this.sampleListeners.delete(fn);
+  }
+
+  /** Pausa o detector de notas de piano (ex.: no afinador, que usa só as amostras). Devolve a função que retoma. */
+  pauseNotes(): () => void {
+    this.notesPaused++;
+    let done = false;
+    return () => {
+      if (!done) this.notesPaused--;
+      done = true;
+    };
   }
 
   onState(fn: StateListener): () => void {
@@ -97,6 +116,8 @@ class MicListener {
     if (!this.analyser || !this.buf || !this.detector) return;
     const ctx = audioCtx();
     this.analyser.getFloatTimeDomainData(this.buf);
+    if (this.sampleListeners.size) this.sampleListeners.forEach((fn) => fn(this.buf!, ctx.sampleRate, ctx.currentTime));
+    if (this.notesPaused > 0) return;
     const frame = this.detector.process(this.buf, ctx.currentTime);
     for (const o of frame.onsets) o.time -= this.latency;
     this.lastFrame = frame;

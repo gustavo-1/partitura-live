@@ -89,6 +89,54 @@ const PRINCIPLES: Principle[] = [
   },
 ];
 
+/** O mesmo raciocínio aplicado ao violão (plano completo em docs/plano-violao.md). */
+const GUITAR: Principle[] = [
+  {
+    icon: '🎶',
+    title: 'Música de verdade desde o começo',
+    evidence:
+      'Quem aprende música popular costuma aprender tocando as músicas de que gosta, de ouvido e junto com gravações. Perder a vontade nos primeiros meses é o maior risco: estudos com iniciantes mostram que sentir progresso e autonomia pesa mais do que talento para continuar.',
+    inApp: [
+      'Primeira música inteira já na unidade 2, com dois acordes.',
+      'O app toca junto (som de violão de nylon), na velocidade que você escolher.',
+    ],
+    refs: [24, 25, 16],
+  },
+  {
+    icon: '⚡',
+    title: 'Treinar a troca de acordes isolada',
+    evidence:
+      'Prática eficaz isola a parte difícil e repete até ficar estável. No violão, a parte difícil quase sempre é a troca entre dois acordes. Treinar em dias diferentes ajudou mais do que repetir no mesmo dia (já pausas curtas dentro de um mesmo treino não mostraram esse efeito).',
+    inApp: [
+      'Minuto de trocas: quantas trocas limpas em 60 segundos; o app guarda o recorde de cada par e sugere o mais lento.',
+      'Dedos que não saem do lugar entre dois acordes aparecem como âncora no diagrama.',
+    ],
+    refs: [2, 20, 27, 21],
+  },
+  {
+    icon: '👀',
+    title: 'Ver e ouvir o modelo antes de tocar',
+    evidence:
+      'Observar um modelo antes de praticar melhora o aprendizado de movimentos, e ensaiar mentalmente ajuda — menos do que tocar, mais do que nada.',
+    inApp: [
+      'Toda música e toda batida começam em “Ouvir”, com a batida acendendo no tempo.',
+      'Lição de “trocas no ar” para os dias de dedo dolorido.',
+    ],
+    refs: [23, 22],
+  },
+  {
+    icon: '🎤',
+    title: 'O que o microfone consegue (e o que não)',
+    evidence:
+      'Altura de uma nota isolada é medida com precisão (o afinador usa o método MPM). Já a direção da batida, para baixo ou para cima, não dá para ouvir com segurança num microfone de celular.',
+    inApp: [
+      'Afinador e conferência do acorde corda por corda pelo microfone; “Nota a nota” espera cada nota da tablatura.',
+      'Na batida, o app mostra, toca junto e pede a sua autoavaliação, em vez de fingir que ouviu.',
+    ],
+    refs: [26],
+  },
+];
+
 const REFS: { n: number; text: string; url?: string }[] = [
   { n: 1, text: 'Platz, F. et al. (2014). The influence of deliberate practice on musical achievement: a meta-analysis. Frontiers in Psychology, 5, 646.', url: 'https://doi.org/10.3389/fpsyg.2014.00646' },
   { n: 2, text: "Duke, R. A., Simmons, A. L., & Cash, C. D. (2009). It's not how much; it's how. Journal of Research in Music Education, 56(4), 310–321.", url: 'https://doi.org/10.1177/0022429408328851' },
@@ -109,6 +157,14 @@ const REFS: { n: number; text: string; url?: string }[] = [
   { n: 17, text: 'Ryan, R. M., & Deci, E. L. (2000). Self-determination theory and the facilitation of intrinsic motivation, social development, and well-being. American Psychologist, 55(1), 68–78.' },
   { n: 18, text: 'Clark, F., Goss, L., & Holland, S. The Music Tree (método de piano). Alfred/Summy-Birchard — leitura a partir de notas de referência (landmarks) e por intervalos.' },
   { n: 19, text: 'Bloom, B. S. (1968). Learning for mastery. Evaluation Comment, 1(2), 1–12 — avançar só depois de dominar a etapa.' },
+  { n: 20, text: 'Macnamara, B. N., Hambrick, D. Z., & Oswald, F. L. (2014). Deliberate practice and performance in music, games, sports, education, and professions: a meta-analysis. Psychological Science, 25(8).', url: 'https://doi.org/10.1177/0956797614535810' },
+  { n: 21, text: "Wiseheart, M., D'Souza, A. A., & Chae, J. (2017). Lack of spacing effects during piano learning. PLoS ONE, 12(8) — o espaçamento em música ainda tem resultados mistos.", url: 'https://doi.org/10.1371/journal.pone.0182986' },
+  { n: 22, text: 'Driskell, J. E., Copper, C., & Moran, A. (1994). Does mental practice enhance performance? Journal of Applied Psychology, 79(4), 481–492.', url: 'https://doi.org/10.1037/0021-9010.79.4.481' },
+  { n: 23, text: 'Ashford, D., Bennett, S. J., & Davids, K. (2006). Observational modeling effects for movement dynamics and movement outcome measures across differing task constraints: a meta-analysis. Journal of Motor Behavior, 38(3).' },
+  { n: 24, text: 'Green, L. (2002). How Popular Musicians Learn: A Way Ahead for Music Education. Ashgate.' },
+  { n: 25, text: 'Evans, P., McPherson, G. E., & Davidson, J. W. (2013). The role of psychological needs in ceasing music and music learning activities. Psychology of Music, 41(5).' },
+  { n: 26, text: 'McLeod, P., & Wyvill, G. (2005). A smarter way to find pitch. Proceedings of the International Computer Music Conference.' },
+  { n: 27, text: "Simmons, A. L. (2012). Distributed practice and procedural memory consolidation in musicians' skill learning. Journal of Research in Music Education, 59(4), 357–368.", url: 'https://doi.org/10.1177/0022429411424798' },
 ];
 
 export default function MethodScreen() {
@@ -149,6 +205,27 @@ export default function MethodScreen() {
       </div>
 
       {PRINCIPLES.map((p) => (
+        <div key={p.title} className="card principle">
+          <h3>
+            <span className="p-ic">{p.icon}</span> {p.title}
+          </h3>
+          <p className="small">{p.evidence}</p>
+          <div className="tiny muted upper">No app</div>
+          <ul className="small">
+            {p.inApp.map((x) => (
+              <li key={x}>{x}</li>
+            ))}
+          </ul>
+          <div className="tiny muted">Fontes: {p.refs.map((n) => `[${n}]`).join(' ')}</div>
+        </div>
+      ))}
+
+      <h2 style={{ marginTop: 26 }}>🎸 No violão</h2>
+      <p className="muted small">
+        Os mesmos princípios, aplicados ao instrumento: cifra com diagramas e batida como leitura padrão, tablatura sempre com ritmo, e a mão direita em
+        movimento contínuo (sobe e desce sempre) contando “1 e 2 e”.
+      </p>
+      {GUITAR.map((p) => (
         <div key={p.title} className="card principle">
           <h3>
             <span className="p-ic">{p.icon}</span> {p.title}

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { allLessons, findLesson } from '../data/curriculum';
 import { builtinSongs, songCollection } from '../data/songs';
 import { useStore } from '../lib/store';
@@ -18,6 +18,9 @@ import { weekStats } from '../state/progress';
 import { Avatar } from '../components/Avatar';
 import { CHEST_XP, dailyGoal, groupWeek, levelFor, MAX_FREEZES, QUEST_XP, todaysQuests } from '../state/gamification';
 import { dueCount } from '../practice/review';
+import { InstrumentSwitch } from '../components/InstrumentSwitch';
+
+const GuitarHome = lazy(() => import('./guitar/GuitarHome'));
 
 export function Ring({ value, size = 76, stroke = 8, children }: { value: number; size?: number; stroke?: number; children?: React.ReactNode }) {
   const r = (size - stroke) / 2;
@@ -70,6 +73,7 @@ export function Home() {
   const due = dueCount(p);
   const group = groupWeek(p, soc);
   const unread = ch.unreadTotal + soc.unread;
+  const guitar = st.instrument === 'violao';
 
   useEffect(() => {
     const ids = Object.entries(p.songs)
@@ -129,6 +133,75 @@ export function Home() {
     </div>
   );
 
+  const dash = (
+    <div className="home-dash">
+    <div className="today-card card">
+      <Ring value={goal.pct}>
+        <b>{goal.minutes}</b>
+        <span className="tiny muted">/{goal.goal} min</span>
+      </Ring>
+      <div className="today-info">
+        <b>
+          {goal.done
+            ? 'Meta de hoje cumprida! ✅'
+            : goal.minutes > 0
+              ? `Faltam ${goal.goal - goal.minutes} min para a meta`
+              : `Meta de hoje: ${goal.goal} minutos`}
+        </b>
+        <div className="small muted">
+          {streak.protectedDays > 0
+            ? `🧊 Sua sequência de ${streak.days} dias está protegida. Pratique hoje para continuar.`
+            : streak.doneToday
+              ? `Sequência de ${streak.days} ${streak.days === 1 ? 'dia' : 'dias'}. Volte amanhã!`
+              : streak.days > 0
+                ? `Pratique hoje para manter seus ${streak.days} ${streak.days === 1 ? 'dia' : 'dias'} seguidos.`
+                : 'Qualquer prática hoje começa uma nova sequência.'}
+        </div>
+        <div className="xp-line">
+          <ProgressBar value={lv.pct} />
+          <span className="tiny muted">
+            {lv.into}/{lv.need} XP para o nível {lv.level + 1}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div className="card quests">
+      <div className="row between nowrap">
+        <h3 style={{ margin: 0 }}>Missões do dia</h3>
+        <span className="tiny muted">{questsDone}/3</span>
+      </div>
+      {quests.map((q) => (
+        <button key={q.def.id} className={'quest' + (q.done ? ' done' : '')} onClick={() => navigate(q.def.href(p))} title={q.def.why}>
+          <span className="q-ic">{q.done ? '✅' : q.def.icon}</span>
+          <span className="q-body">
+            <span className="q-title">{q.def.title}</span>
+            {q.def.target > 1 && !q.done ? (
+              <span className="q-bar">
+                <ProgressBar value={q.value / q.def.target} />
+                <span className="tiny muted">
+                  {q.value}/{q.def.target}
+                </span>
+              </span>
+            ) : (
+              <span className="tiny muted">{q.done ? `+${QUEST_XP} XP` : q.def.why}</span>
+            )}
+          </span>
+          {!q.done && <Icon name="next" size={18} />}
+        </button>
+      ))}
+      <div className={'chest' + (p.quests?.chest ? ' open' : '')}>
+        <span>{p.quests?.chest ? '🎉' : '🎁'}</span>
+        <span className="small">
+          {p.quests?.chest
+            ? 'Todas cumpridas hoje! Amanhã tem missões novas.'
+            : `Cumpra as 3: +${CHEST_XP} XP${(p.freezes ?? 0) < MAX_FREEZES ? ' e uma proteção de sequência 🧊' : ''}.`}
+        </span>
+      </div>
+    </div>
+    </div>
+  );
+
   return (
     <div className="home">
       <div className="home-top">
@@ -160,130 +233,72 @@ export function Home() {
           </a>
         </div>
       </div>
-
-      {firstTime && heroBlock}
-
-      <div className="home-dash">
-      <div className="today-card card">
-        <Ring value={goal.pct}>
-          <b>{goal.minutes}</b>
-          <span className="tiny muted">/{goal.goal} min</span>
-        </Ring>
-        <div className="today-info">
-          <b>
-            {goal.done
-              ? 'Meta de hoje cumprida! ✅'
-              : goal.minutes > 0
-                ? `Faltam ${goal.goal - goal.minutes} min para a meta`
-                : `Meta de hoje: ${goal.goal} minutos`}
-          </b>
-          <div className="small muted">
-            {streak.protectedDays > 0
-              ? `🧊 Sua sequência de ${streak.days} dias está protegida. Pratique hoje para continuar.`
-              : streak.doneToday
-                ? `Sequência de ${streak.days} ${streak.days === 1 ? 'dia' : 'dias'}. Volte amanhã!`
-                : streak.days > 0
-                  ? `Pratique hoje para manter seus ${streak.days} ${streak.days === 1 ? 'dia' : 'dias'} seguidos.`
-                  : 'Qualquer prática hoje começa uma nova sequência.'}
-          </div>
-          <div className="xp-line">
-            <ProgressBar value={lv.pct} />
-            <span className="tiny muted">
-              {lv.into}/{lv.need} XP para o nível {lv.level + 1}
-            </span>
-          </div>
-        </div>
+      <div className="home-instrument">
+        <InstrumentSwitch />
       </div>
 
-      <div className="card quests">
-        <div className="row between nowrap">
-          <h3 style={{ margin: 0 }}>Missões do dia</h3>
-          <span className="tiny muted">{questsDone}/3</span>
-        </div>
-        {quests.map((q) => (
-          <button key={q.def.id} className={'quest' + (q.done ? ' done' : '')} onClick={() => navigate(q.def.href(p))} title={q.def.why}>
-            <span className="q-ic">{q.done ? '✅' : q.def.icon}</span>
-            <span className="q-body">
-              <span className="q-title">{q.def.title}</span>
-              {q.def.target > 1 && !q.done ? (
-                <span className="q-bar">
-                  <ProgressBar value={q.value / q.def.target} />
-                  <span className="tiny muted">
-                    {q.value}/{q.def.target}
-                  </span>
-                </span>
-              ) : (
-                <span className="tiny muted">{q.done ? `+${QUEST_XP} XP` : q.def.why}</span>
-              )}
-            </span>
-            {!q.done && <Icon name="next" size={18} />}
-          </button>
-        ))}
-        <div className={'chest' + (p.quests?.chest ? ' open' : '')}>
-          <span>{p.quests?.chest ? '🎉' : '🎁'}</span>
-          <span className="small">
-            {p.quests?.chest
-              ? 'Todas cumpridas hoje! Amanhã tem missões novas.'
-              : `Cumpra as 3: +${CHEST_XP} XP${(p.freezes ?? 0) < MAX_FREEZES ? ' e uma proteção de sequência 🧊' : ''}.`}
-          </span>
-        </div>
-      </div>
-      </div>
-
-      {!firstTime && heroBlock}
-
-      {!firstTime && (
-        <button className="card review-cta" onClick={() => navigate('/treino/revisao')}>
-          <span className="review-ic-sm">🧠</span>
-          <span style={{ flex: 1, textAlign: 'left' }}>
-            <b>Revisão do dia</b>
-            <span className="small muted" style={{ display: 'block' }}>
-              {due > 0 ? `${due} ${due === 1 ? 'nota pronta' : 'notas prontas'} para revisar · ~3 min` : 'Notas, conceitos, ritmo e ouvido · ~3 min'}
-            </span>
-          </span>
-          <Icon name="next" />
-        </button>
-      )}
-
-      {signedIn && soc.friendIds.length > 0 && (
+      {guitar ? (
+        <Suspense fallback={null}>
+          <GuitarHome dash={dash} />
+        </Suspense>
+      ) : (
         <>
-          <div className="section-title">
-            <h2>Amigos</h2>
-            <a href="#/amigos" className="small">
-              Ver tudo
-            </a>
-          </div>
-          <div className="card friends-mini">
-            <button className="row between nowrap link-row" onClick={() => navigate('/amigos?aba=liga')}>
-              <b>
-                <Icon name="trophy" size={18} /> {rank}º na liga da semana
-              </b>
-              <span className="small muted">{myWeek} XP</span>
-            </button>
-            <div className="group-mini">
-              <div className="row between small nowrap">
-                <span>Meta do grupo</span>
-                <span className="muted">
-                  {Math.min(group.minutes, group.target)}/{group.target} min
+          {firstTime && heroBlock}
+          {dash}
+          {!firstTime && heroBlock}
+
+          {!firstTime && (
+            <button className="card review-cta" onClick={() => navigate('/treino/revisao')}>
+              <span className="review-ic-sm">🧠</span>
+              <span style={{ flex: 1, textAlign: 'left' }}>
+                <b>Revisão do dia</b>
+                <span className="small muted" style={{ display: 'block' }}>
+                  {due > 0 ? `${due} ${due === 1 ? 'nota pronta' : 'notas prontas'} para revisar · ~3 min` : 'Notas, conceitos, ritmo e ouvido · ~3 min'}
                 </span>
+              </span>
+              <Icon name="next" />
+            </button>
+          )}
+
+          {signedIn && soc.friendIds.length > 0 && (
+            <>
+              <div className="section-title">
+                <h2>Amigos</h2>
+                <a href="#/amigos" className="small">
+                  Ver tudo
+                </a>
               </div>
-              <ProgressBar value={group.minutes / group.target} />
-            </div>
-            {feed.map((f) => (
-              <div key={`${f.uid}|${f.at}|${f.t}`} className="feed-item">
-                <Avatar name={f.name} photo={f.photo} avatar={f.avatar} seed={f.uid} size={30} />
-                <div className="txt">
-                  <b>{f.name}</b> {f.t.charAt(0).toLowerCase() + f.t.slice(1)}
+              <div className="card friends-mini">
+                <button className="row between nowrap link-row" onClick={() => navigate('/amigos?aba=liga')}>
+                  <b>
+                    <Icon name="trophy" size={18} /> {rank}º na liga da semana
+                  </b>
+                  <span className="small muted">{myWeek} XP</span>
+                </button>
+                <div className="group-mini">
+                  <div className="row between small nowrap">
+                    <span>Meta do grupo</span>
+                    <span className="muted">
+                      {Math.min(group.minutes, group.target)}/{group.target} min
+                    </span>
+                  </div>
+                  <ProgressBar value={group.minutes / group.target} />
                 </div>
+                {feed.map((f) => (
+                  <div key={`${f.uid}|${f.at}|${f.t}`} className="feed-item">
+                    <Avatar name={f.name} photo={f.photo} avatar={f.avatar} seed={f.uid} size={30} />
+                    <div className="txt">
+                      <b>{f.name}</b> {f.t.charAt(0).toLowerCase() + f.t.slice(1)}
+                    </div>
+                  </div>
+                ))}
+                {(unread > 0 || soc.incoming.length > 0) && (
+                  <a className="btn sm primary" href={unread ? '#/amigos?aba=conversas' : '#/amigos'} style={{ marginTop: 8 }}>
+                    <Icon name="chat" size={16} />
+                    {unread > 0 ? ` ${unread} ${unread === 1 ? 'mensagem nova' : 'mensagens novas'}` : ` ${soc.incoming.length} pedido(s) de amizade`}
+                  </a>
+                )}
               </div>
-            ))}
-            {(unread > 0 || soc.incoming.length > 0) && (
-              <a className="btn sm primary" href={unread ? '#/amigos?aba=conversas' : '#/amigos'} style={{ marginTop: 8 }}>
-                <Icon name="chat" size={16} />
-                {unread > 0 ? ` ${unread} ${unread === 1 ? 'mensagem nova' : 'mensagens novas'}` : ` ${soc.incoming.length} pedido(s) de amizade`}
-              </a>
-            )}
-          </div>
         </>
       )}
       {acc.status === 'signed-out' && done + Object.keys(p.songs).length > 0 && (
@@ -374,6 +389,8 @@ export function Home() {
             </button>
           </div>
         </div>
+      )}
+        </>
       )}
 
       <a className="method-link card flat" href="#/metodo">

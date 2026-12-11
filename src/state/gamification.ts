@@ -81,7 +81,12 @@ export interface QuestDef {
   metric: (p: Progress) => number;
   href: (p: Progress) => string;
   needsFriends?: boolean;
+  /** só para este instrumento (sem valor = vale para os dois) */
+  inst?: Instrument;
 }
+
+type Instrument = 'piano' | 'violao';
+const instrumentNow = (): Instrument => (settings.get().instrument === 'violao' ? 'violao' : 'piano');
 
 export const QUEST_XP = 10;
 export const CHEST_XP = 20;
@@ -97,6 +102,7 @@ function nextLessonHref(p: Progress): string {
 export const QUESTS: QuestDef[] = [
   {
     id: 'review',
+    inst: 'piano',
     icon: '🧠',
     title: 'Fazer a revisão do dia',
     why: 'Relembrar em dias espaçados fixa muito mais do que repetir tudo de uma vez.',
@@ -107,6 +113,7 @@ export const QUESTS: QuestDef[] = [
   },
   {
     id: 'notes',
+    inst: 'piano',
     icon: '👀',
     title: 'Acertar 20 notas no treino de leitura',
     why: 'Ler rápido as notas libera a atenção para o ritmo e a música.',
@@ -117,6 +124,7 @@ export const QUESTS: QuestDef[] = [
   },
   {
     id: 'echo',
+    inst: 'piano',
     icon: '👂',
     title: 'Tocar 3 melodias de ouvido',
     why: 'Ouvir antes de ler (som antes do símbolo) fortalece a leitura.',
@@ -127,6 +135,7 @@ export const QUESTS: QuestDef[] = [
   },
   {
     id: 'lesson',
+    inst: 'piano',
     icon: '📘',
     title: 'Concluir uma lição da trilha',
     why: 'Um passo novo por dia mantém o progresso constante.',
@@ -137,6 +146,7 @@ export const QUESTS: QuestDef[] = [
   },
   {
     id: 'sight',
+    inst: 'piano',
     icon: '✨',
     title: 'Ler uma melodia à primeira vista',
     why: 'Ler material novo todos os dias é o que mais desenvolve a leitura.',
@@ -147,6 +157,7 @@ export const QUESTS: QuestDef[] = [
   },
   {
     id: 'song',
+    inst: 'piano',
     icon: '🎵',
     title: 'Tocar uma música ou trecho com 80% ou mais',
     why: 'Aplicar o que aprendeu em música de verdade dá sentido ao estudo.',
@@ -157,6 +168,7 @@ export const QUESTS: QuestDef[] = [
   },
   {
     id: 'focus',
+    inst: 'piano',
     icon: '🎯',
     title: 'Firmar um trecho difícil (3 rodadas seguidas sem erro)',
     why: 'Os melhores pianistas param no erro, isolam o trecho e repetem até ficar estável.',
@@ -167,6 +179,7 @@ export const QUESTS: QuestDef[] = [
   },
   {
     id: 'rhythm',
+    inst: 'piano',
     icon: '🥁',
     title: 'Fazer um treino de ritmo',
     why: 'Ritmo firme é o que faz a música soar como música.',
@@ -196,6 +209,51 @@ export const QUESTS: QuestDef[] = [
     href: () => '/amigos?aba=conversas',
     needsFriends: true,
   },
+  // violão
+  {
+    id: 'g-tune',
+    inst: 'violao',
+    icon: '🎚️',
+    title: 'Afinar as 6 cordas no afinador',
+    why: 'Violão desafinado ensina o ouvido errado — e corda de nylon desafina fácil.',
+    target: 1,
+    group: 'review',
+    metric: (p) => dayCount(p, 'tuned'),
+    href: () => '/treino/afinador',
+  },
+  {
+    id: 'g-changes',
+    inst: 'violao',
+    icon: '⚡',
+    title: 'Fazer um minuto de trocas',
+    why: 'Trocar de acorde a tempo é o que mais trava no começo; treinar só a troca resolve mais rápido.',
+    target: 1,
+    group: 'review',
+    metric: (p) => dayCount(p, 'changes'),
+    href: () => '/treino/trocas',
+  },
+  {
+    id: 'g-lesson',
+    inst: 'violao',
+    icon: '📘',
+    title: 'Concluir uma lição da trilha do violão',
+    why: 'Um passo novo por dia mantém o progresso constante.',
+    target: 1,
+    group: 'learn',
+    metric: (p) => dayCount(p, 'glessons'),
+    href: () => '/trilha',
+  },
+  {
+    id: 'g-song',
+    inst: 'violao',
+    icon: '🎶',
+    title: 'Tocar uma música junto com o app até o fim',
+    why: 'Aplicar os acordes em música de verdade dá sentido ao treino.',
+    target: 1,
+    group: 'learn',
+    metric: (p) => dayCount(p, 'gsongs'),
+    href: () => '/musicas',
+  },
 ];
 
 function hash(s: string): number {
@@ -205,11 +263,13 @@ function hash(s: string): number {
 }
 
 /** Sorteia (de forma estável no dia) uma missão de cada grupo: revisar, aprender, extra. */
-export function pickQuests(day: string, friends: number, p: Progress): string[] {
+export function pickQuests(day: string, friends: number, p: Progress, inst: Instrument = instrumentNow()): string[] {
   const out: string[] = [];
   const allDone = allLessons().every((x) => (p.lessons[x.lesson.id]?.stars ?? 0) > 0);
   (['review', 'learn', 'extra'] as QuestGroup[]).forEach((g, i) => {
-    const opts = QUESTS.filter((q) => q.group === g && (!q.needsFriends || friends > 0) && !(q.id === 'lesson' && allDone));
+    const opts = QUESTS.filter(
+      (q) => q.group === g && (!q.inst || q.inst === inst) && (!q.needsFriends || friends > 0) && !(q.id === 'lesson' && allDone),
+    );
     out.push(opts[hash(day + ':' + i) % opts.length].id);
   });
   return out;
@@ -217,11 +277,25 @@ export function pickQuests(day: string, friends: number, p: Progress): string[] 
 
 let friendsCount = 0;
 
+const questsMatch = (q: Progress['quests'], d: string, inst: Instrument) => !!q && q.d === d && q.ids.length > 0 && (q.inst ?? 'piano') === inst;
+
+/**
+ * Missões do dia, sorteadas para o instrumento escolhido. Trocar de instrumento no meio do dia
+ * troca as missões, mas mantém as já cumpridas e o baú (não dá para ganhar o baú duas vezes).
+ */
 function ensureQuests() {
   const d = today();
+  const inst = instrumentNow();
   const p = progress.get();
-  if (p.quests?.d === d && p.quests.ids.length) return;
-  progress.set((cur) => ({ ...cur, quests: { d, ids: pickQuests(d, friendsCount, cur), done: [] }, updatedAt: Date.now() }));
+  if (questsMatch(p.quests, d, inst)) return;
+  progress.set((cur) => {
+    const same = cur.quests?.d === d;
+    return {
+      ...cur,
+      quests: { d, ids: pickQuests(d, friendsCount, cur, inst), done: same ? cur.quests!.done : [], ...(same && cur.quests!.chest ? { chest: true } : {}), inst },
+      updatedAt: Date.now(),
+    };
+  });
 }
 
 export interface QuestStatus {
@@ -232,7 +306,8 @@ export interface QuestStatus {
 
 export function todaysQuests(p: Progress): QuestStatus[] {
   const d = today();
-  const ids = p.quests?.d === d ? p.quests.ids : pickQuests(d, friendsCount, p);
+  const inst = instrumentNow();
+  const ids = questsMatch(p.quests, d, inst) ? p.quests!.ids : pickQuests(d, friendsCount, p, inst);
   const done = p.quests?.d === d ? p.quests.done : [];
   return ids
     .map((id) => QUESTS.find((q) => q.id === id))

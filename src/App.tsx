@@ -35,6 +35,14 @@ const ChatScreen = lazy(() => import('./screens/ChatScreen'));
 const ReviewScreen = lazy(() => import('./screens/ReviewScreen'));
 const EarTraining = lazy(() => import('./screens/EarTraining'));
 const MethodScreen = lazy(() => import('./screens/MethodScreen'));
+const GuitarSongScreen = lazy(() => import('./screens/guitar/GuitarSongScreen'));
+const GuitarLessonScreen = lazy(() => import('./screens/guitar/GuitarLessonScreen'));
+const TunerScreen = lazy(() => import('./screens/guitar/TunerScreen'));
+const ChangesScreen = lazy(() => import('./screens/guitar/ChangesScreen'));
+const ChordBook = lazy(() => import('./screens/guitar/ChordBook'));
+const GuitarPath = lazy(() => import('./screens/guitar/GuitarPath').then((m) => ({ default: m.GuitarPath })));
+const GuitarLibrary = lazy(() => import('./screens/guitar/GuitarLibrary').then((m) => ({ default: m.GuitarLibrary })));
+const GuitarPracticeHub = lazy(() => import('./screens/guitar/GuitarPracticeHub').then((m) => ({ default: m.GuitarPracticeHub })));
 
 const NAV: { path: string; label: string; icon: IconName }[] = [
   { path: '/', label: 'Início', icon: 'home' },
@@ -71,7 +79,8 @@ export function App() {
 
   useEffect(() => startGamification(social), []);
 
-  const [first, second] = route.parts;
+  const [first, second, third] = route.parts;
+  const guitar = s.instrument === 'violao';
   let page: React.ReactNode;
   let full = false;
   // conversa: ocupa a tela toda no celular, mas mantém a barra lateral no computador
@@ -81,14 +90,20 @@ export function App() {
       page = <Home />;
       break;
     case 'trilha':
-      page = <PathScreen />;
+      page = guitar ? <GuitarPath /> : <PathScreen />;
+      break;
+    case 'violao':
+      if (second === 'licao') {
+        page = <GuitarLessonScreen id={third ?? ''} />;
+        full = true;
+      } else page = <GuitarSongScreen id={decodeURIComponent(second ?? '')} query={route.query} />;
       break;
     case 'licao':
       page = <LessonScreen id={second} />;
       full = true;
       break;
     case 'musicas':
-      page = <Library />;
+      page = guitar ? <GuitarLibrary /> : <Library />;
       break;
     case 'musica':
       page = <SongDetail id={decodeURIComponent(second ?? '')} />;
@@ -104,10 +119,13 @@ export function App() {
       else if (second === 'detector') page = <DetectorScreen />;
       else if (second === 'leitura-primeira-vista') page = <SightReading />;
       else if (second === 'ouvido') page = <EarTraining />;
+      else if (second === 'afinador') page = <TunerScreen />;
+      else if (second === 'trocas') page = <ChangesScreen />;
+      else if (second === 'acordes') page = <ChordBook />;
       else if (second === 'revisao') {
         page = <ReviewScreen />;
         full = true;
-      } else page = <PracticeHub />;
+      } else page = guitar ? <GuitarPracticeHub /> : <PracticeHub />;
       break;
     case 'metodo':
       page = <MethodScreen />;
@@ -134,7 +152,7 @@ export function App() {
   }
 
   const activePath =
-    '/' + (first === 'licao' ? 'trilha' : first === 'musica' ? 'musicas' : first === 'amigo' || first === 'chat' ? 'amigos' : first === 'progresso' ? 'perfil' : (first ?? ''));
+    '/' + (first === 'licao' ? 'trilha' : first === 'musica' || first === 'violao' ? 'musicas' : first === 'amigo' || first === 'chat' ? 'amigos' : first === 'progresso' ? 'perfil' : (first ?? ''));
   const navLinks = (
     <>
       {NAV.map((n) => (

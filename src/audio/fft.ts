@@ -57,6 +57,42 @@ export class FFT {
     const half = n >> 1;
     for (let k = 0; k < half; k++) out[k] = Math.sqrt(re[k] * re[k] + im[k] * im[k]);
   }
+
+  /** FFT complexa no lugar, sobre `re`/`im` em ordem natural. `inverse`: transformada inversa sem dividir por n. */
+  transform(inverse = false): void {
+    const { n, re, im, rev } = this;
+    for (let i = 0; i < n; i++) {
+      const j = rev[i];
+      if (j > i) {
+        let t = re[i];
+        re[i] = re[j];
+        re[j] = t;
+        t = im[i];
+        im[i] = im[j];
+        im[j] = t;
+      }
+    }
+    const sgn = inverse ? -1 : 1;
+    for (let size = 2; size <= n; size <<= 1) {
+      const half = size >> 1;
+      const step = n / size;
+      for (let start = 0; start < n; start += size) {
+        for (let k = 0; k < half; k++) {
+          const tw = k * step;
+          const wr = this.cos[tw];
+          const wi = sgn * this.sin[tw];
+          const a = start + k;
+          const b = a + half;
+          const xr = re[b] * wr - im[b] * wi;
+          const xi = re[b] * wi + im[b] * wr;
+          re[b] = re[a] - xr;
+          im[b] = im[a] - xi;
+          re[a] += xr;
+          im[a] += xi;
+        }
+      }
+    }
+  }
 }
 
 export function hann(n: number): Float64Array {

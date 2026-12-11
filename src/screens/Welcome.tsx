@@ -5,12 +5,15 @@ import { Icon } from '../components/Icon';
 import { mic } from '../audio/mic';
 import { SignInBox } from '../components/AccountCard';
 import { account } from '../lib/account';
+import { InstrumentSwitch } from '../components/InstrumentSwitch';
 
 /** Boas-vindas na primeira abertura: preferências básicas e microfone. */
 export function Welcome() {
   const s = useStore(settings);
   const acc = useStore(account);
   const close = () => settings.set({ onboarded: true });
+  const guitar = s.instrument === 'violao';
+  let n = 0;
   return (
     <Sheet open onClose={close}>
       <div className="center" style={{ marginBottom: 8 }}>
@@ -19,9 +22,21 @@ export function Welcome() {
         </span>
       </div>
       <h2 className="center">Bem-vindo(a) ao Partitura Live</h2>
-      <p className="muted center small">Aprenda a ler partituras e tocar teclado, com o app ouvindo você tocar.</p>
+      <p className="muted center small">Aprenda a tocar teclado ou violão e a ler música, com o app ouvindo você tocar.</p>
       <div className="welcome-step">
-        <span className="num">1</span>
+        <span className="num">{++n}</span>
+        <div style={{ flex: 1 }}>
+          <b>O que você quer aprender?</b>
+          <div style={{ marginTop: 6 }}>
+            <InstrumentSwitch />
+          </div>
+          <p className="tiny muted" style={{ margin: '4px 0 0' }}>
+            Dá para trocar a qualquer momento na tela inicial. Conta, sequência e XP são os mesmos para os dois.
+          </p>
+        </div>
+      </div>
+      <div className="welcome-step">
+        <span className="num">{++n}</span>
         <div style={{ flex: 1 }}>
           <b>Como você prefere os nomes das notas?</b>
           <div style={{ marginTop: 6 }}>
@@ -36,8 +51,9 @@ export function Welcome() {
           </div>
         </div>
       </div>
+      {!guitar && (
       <div className="welcome-step">
-        <span className="num">2</span>
+        <span className="num">{++n}</span>
         <div style={{ flex: 1 }}>
           <b>Quantas teclas tem o seu teclado?</b>
           <div style={{ marginTop: 6 }}>
@@ -54,8 +70,9 @@ export function Welcome() {
           </div>
         </div>
       </div>
+      )}
       <div className="welcome-step">
-        <span className="num">3</span>
+        <span className="num">{++n}</span>
         <div style={{ flex: 1 }}>
           <b>Quanto tempo por dia você quer praticar?</b>
           <div style={{ marginTop: 6 }}>
@@ -76,11 +93,11 @@ export function Welcome() {
         </div>
       </div>
       <div className="welcome-step">
-        <span className="num">4</span>
+        <span className="num">{++n}</span>
         <div style={{ flex: 1 }}>
-          <b>Deixe o app ouvir seu teclado</b>
+          <b>Deixe o app ouvir seu {guitar ? 'violão' : 'teclado'}</b>
           <p className="small muted" style={{ margin: '4px 0 6px' }}>
-            Coloque o aparelho perto do teclado, num lugar silencioso, e permita o microfone. Nada é gravado nem enviado: o som é analisado só no
+            Coloque o aparelho perto do {guitar ? 'violão' : 'teclado'}, num lugar silencioso, e permita o microfone. Nada é gravado nem enviado: o som é analisado só no
             seu aparelho.
           </p>
           <button className="btn sm" onClick={() => void mic.start()}>
@@ -90,7 +107,7 @@ export function Welcome() {
       </div>
       {acc.status !== 'disabled' && (
         <div className="welcome-step">
-          <span className="num">5</span>
+          <span className="num">{++n}</span>
           <div style={{ flex: 1 }}>
             <b>Salvar na nuvem (opcional)</b>
             <p className="small muted" style={{ margin: '4px 0 6px' }}>

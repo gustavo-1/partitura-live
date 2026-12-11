@@ -31,7 +31,7 @@ A entrega é em **4 fases**, e cada uma termina com testes e publicação (seç�
 | # | Princípio | Confiança | Vira no app |
 |---|---|---|---|
 | 1 | **Músicas que a pessoa escolhe, cedo, com vitórias rápidas.** Desistentes relatam falta de competência, autonomia e pertencimento (Evans, McPherson & Davidson 2013). Aprender "de ouvido" com músicas de que se gosta aumenta interesse e confiança (Green 2002/2008; Hallam et al. 2018, 671 alunos). | moderada | Primeira música tocável já na lição 2. Importar cifra, tocar junto com a gravação original e tarefas de "tirar de ouvido". |
-| 2 | **Sessões curtas e diárias, revisão espaçada entre dias.** Intervalos de 24 h entre sessões deram menos erros que 5 min ou 6 h (Simmons & Duke 2011). Pausas dentro da mesma sessão não ajudaram iniciantes (Wiseheart et al. 2017). | moderada | Meta de 10–20 min/dia. Revisão diária com caixas de Leitner para acordes e para **trocas entre pares de acordes**. |
+| 2 | **Sessões curtas e diárias, revisão espaçada entre dias.** Intervalos de 24 h entre sessões deram menos erros que 5 min ou 6 h (Simmons 2012). Pausas dentro da mesma sessão não ajudaram iniciantes (Wiseheart et al. 2017). | moderada | Meta de 10–20 min/dia. Revisão diária com caixas de Leitner para acordes e para **trocas entre pares de acordes**. |
 | 3 | **Como se pratica importa mais que quanto.** O que previu retenção foi identificar e corrigir o erro específico, não tempo nem número de repetições (Duke, Simmons & Cash 2009). A prática explica só parte da habilidade (Macnamara et al. 2014: ~21% em música). | moderada / forte | O "loop de foco" mira a **troca mais fraca**: parar no erro, repetir mais devagar e contar acertos seguidos. XP pela qualidade, não só por minutos. |
 | 4 | **Primeiro isolado, depois misturado.** A prática intercalada melhora a retenção (Shea & Morgan 1979; Stambaugh 2011; Carter & Grahn 2016), mas iniciantes precisam de menos "interferência" no começo (Guadagnoli & Lee 2004). | moderada | Cada troca nova é treinada sozinha até um critério e só então entra na revisão misturada. O app avisa que a revisão misturada parece mais difícil e que isso é bom. |
 | 5 | **Ouvir e ver o modelo antes.** Demonstração ajuda na forma do movimento (Ashford et al. 2006). Ouvir o modelo antes rende mais na prática e no dia seguinte (Cash et al. 2014). Iniciantes de violão que aprenderam por imitação superaram o grupo que aprendeu por partitura (Apro & Siebenaler 2016, *Música Hodie*). | moderada | Todo exercício começa com "ouça e veja": som + braço animado mostrando os dedos + setas da batida no tempo. **Não teremos vídeos filmados**; usaremos animação. |
@@ -301,7 +301,7 @@ Cada fase: testes de unidade e ponta a ponta, verificação visual no celular e 
 - Ericsson, Krampe & Tesch-Römer (1993). *Psychological Review* 100(3).
 - Macnamara, Hambrick & Oswald (2014). *Psychological Science*. doi:10.1177/0956797614535810
 - Duke, Simmons & Cash (2009). *JRME* 56(4), 310–321.
-- Simmons & Duke (2011). *JRME* 59(4). doi:10.1177/0022429411424798
+- Simmons (2012). *JRME* 59(4), 357–368. doi:10.1177/0022429411424798
 - Wiseheart, D'Souza & Chae (2017). *PLoS ONE*. doi:10.1371/journal.pone.0182986
 - Shea & Morgan (1979). *JEP:HLM* 5(2). · Stambaugh (2011). *JRME* 58(4). · Carter & Grahn (2016). *Frontiers in Psychology*. doi:10.3389/fpsyg.2016.01251
 - Guadagnoli & Lee (2004). *J Motor Behavior*. doi:10.3200/JMBR.36.2.212-224

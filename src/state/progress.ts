@@ -50,7 +50,7 @@ export interface Progress {
   /** contadores do dia (para as missões diárias) */
   day?: { d: string; c: Record<string, number> };
   /** missões do dia: quais foram sorteadas e quais já foram cumpridas */
-  quests?: { d: string; ids: string[]; done: string[]; chest?: boolean };
+  quests?: { d: string; ids: string[]; done: string[]; chest?: boolean; inst?: 'piano' | 'violao' };
   /** dias em que cumpriu todas as missões */
   questDays?: number;
   /** totais acumulados dos contadores do dia (revisões, ouvido, trechos firmados…) */
@@ -59,6 +59,8 @@ export interface Progress {
   freezes?: number;
   /** treino de notas-guia: quantas etapas já dominou em cada clave */
   guide?: { treble?: number; bass?: number };
+  /** violão: minuto de trocas — recorde por par de acordes ("D|A7"), quantas vezes treinou e quando */
+  changes?: Record<string, { best: number; n: number; last: number }>;
   updatedAt: number;
 }
 
@@ -315,6 +317,22 @@ export function completeGuideStage(clef: 'treble' | 'bass', stage: number) {
   });
 }
 
+/** Chave de um par de acordes (a ordem não importa). */
+export const changeKey = (a: string, b: string) => [a, b].sort().join('|');
+
+/** Violão: resultado de um minuto de trocas entre dois acordes. Devolve o recorde anterior. */
+export function recordChanges(a: string, b: string, count: number): number {
+  const key = changeKey(a, b);
+  const prev = progress.get().changes?.[key]?.best ?? 0;
+  progress.set((p) => {
+    const cur = p.changes?.[key] ?? { best: 0, n: 0, last: 0 };
+    return { ...p, changes: { ...p.changes, [key]: { best: Math.max(cur.best, count), n: cur.n + 1, last: Date.now() } }, updatedAt: Date.now() };
+  });
+  addXp(3 + Math.min(7, Math.floor(count / 5)));
+  bumpDay('changes');
+  return prev;
+}
+
 /** Atividade concluída fora da trilha (revisão, ouvido, ritmo, primeira vista, trecho firmado). */
 export function recordActivity(key: 'reviews' | 'echo' | 'rhythm' | 'sight' | 'focus', xp: number) {
   bumpDay(key);
@@ -418,6 +436,13 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
       treble: Math.max(a.guide?.treble ?? 0, b.guide?.treble ?? 0),
       bass: Math.max(a.guide?.bass ?? 0, b.guide?.bass ?? 0),
     },
+    changes: Object.fromEntries(
+      [...new Set([...Object.keys(a.changes ?? {}), ...Object.keys(b.changes ?? {})])].map((k) => {
+        const x = a.changes?.[k];
+        const y = b.changes?.[k];
+        return [k, { best: Math.max(x?.best ?? 0, y?.best ?? 0), n: Math.max(x?.n ?? 0, y?.n ?? 0), last: Math.max(x?.last ?? 0, y?.last ?? 0) }];
+      }),
+    ),
     updatedAt: Math.max(a.updatedAt, b.updatedAt ?? 0),
   };
 }

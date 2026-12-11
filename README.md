@@ -1,6 +1,6 @@
-# Partitura Live 🎹
+# Partitura Live 🎹🎸
 
-App gratuito e livre para **aprender a ler partituras e tocar teclado**. Ele **ouve você pelo microfone**, mostra na hora se a nota está certa e guia o estudo com uma trilha didática, um plano de estudo para cada música e treinos diários.
+App gratuito e livre para **aprender a ler partituras e tocar teclado** — e agora também **violão**. Ele **ouve você pelo microfone**, mostra na hora se a nota está certa e guia o estudo com uma trilha didática, um plano de estudo para cada música e treinos diários. Um seletor **Piano | Violão** na tela inicial troca a trilha, as músicas e os treinos; conta, sequência, XP e amigos são os mesmos.
 
 Funciona no navegador do celular, tablet ou computador, pode ser **instalado como app** (PWA) e funciona **offline**. Não precisa de cabo: o microfone basta. (Se o seu teclado tiver USB/MIDI, ele também é reconhecido.)
 
@@ -35,6 +35,7 @@ Funciona no navegador do celular, tablet ou computador, pode ser **instalado com
 | 👤 **Conta** | Login com Google ou e-mail e senha. A sessão fica guardada no aparelho; o progresso vai para a nuvem e aparece em qualquer aparelho (funciona offline e sincroniza depois). |
 | 💬 **Chat em tempo real** | Conversa com cada amigo: balões, "digitando…", "na conversa agora", ✓ entregue / ✓✓ visto, reações, aviso de mensagem nova (e notificação com o app em segundo plano), e cartões de aplauso, desafio ⚔️, resultado e música. |
 | 👥 **Amigos** | Código de amigo e link de convite, **liga semanal** de XP (todo mundo recomeça na segunda), **meta coletiva** de minutos do grupo, feed de atividades com aplausos 👏, desafios ("supere meu recorde nesta música") e envio das músicas que você importou. |
+| 🎸 **Violão** | **Trilha** própria (unidades 1–3: conhecer o violão, afinação, Mi menor, Ré, Lá com sétima, Sol, Ré com sétima, Dó, valsa e I–IV–V) com aquecimento e o mesmo caminho em toda lição: ouvir o modelo → montar o acorde → treinar a troca → tocar junto devagar → a música. **Cifra** com os acordes sobre a letra, **diagramas** de acorde e uma **faixa de batida** (↓ ↑, polegar, dedos) que acende no tempo enquanto o app toca junto (som de violão de nylon), com contagem, metrônomo, andamento livre e modo “Ouvir”. **Tablatura com ritmo** (nunca sem as durações) e modo “Nota a nota” que espera você tocar cada nota. **Afinador** pelo microfone (corda a corda, automático ou fixo), **conferência do acorde corda por corda** (com dica quando uma corda soa errada), **minuto de trocas** (recorde por par de acordes, sugere o mais lento) e **dicionário de acordes**. 8 músicas em domínio público (Ciranda, Ó Abre Alas, Peixe Vivo, Amazing Grace…). Missões do dia próprias do violão. Plano completo e pesquisa em [`docs/plano-violao.md`](docs/plano-violao.md). |
 | 🏅 **Medalhas** | 32 conquistas (sequências, lições, músicas perfeitas, leitura rápida, revisões, ouvido, meta do grupo…), visíveis para os amigos. |
 
 Sem teclado por perto? Use o **teclado na tela** ou o **teclado do computador** (`A W S E D F T G Y H U J K…`, `Z`/`X` mudam a oitava).
@@ -56,6 +57,8 @@ A trilha segue práticas consagradas em métodos de piano (Faber, Alfred, Bastie
 | **Motivação que dura** | Metas próximas aumentam confiança e interesse (Bandura & Schunk, 1981); gamificação tem efeito pequeno a moderado e funciona melhor com colaboração junto da competição (Sailer & Homner, 2020); Teoria da Autodeterminação (Ryan & Deci, 2000). | Meta diária escolhida por você, missões que premiam prática de qualidade, proteção de sequência, liga semanal que recomeça, meta coletiva do grupo, aplausos. |
 
 Além disso: **geografia do teclado** pelos grupos de 2 e 3 teclas pretas, **notas-guia** (Dó central, Sol da clave de Sol, Fá da clave de Fá), **ritmo separado da altura** com contagem em voz alta, e **mãos separadas antes de juntas**.
+
+No **violão**, o mesmo raciocínio aplicado ao instrumento: músicas reais desde as primeiras lições; a **troca de acordes** treinada isolada e cronometrada (é o que mais trava no começo), com o par mais lento sugerido primeiro; **modelo antes da prática** (ouvir e ver a batida acendendo antes de tocar); mão direita em **movimento contínuo** (sobe e desce sempre, mesmo quando não toca as cordas) contando “1 e 2 e”; **cifra + diagramas + batida** como leitura padrão, e tablatura só com ritmo. O microfone confere afinação e notas com segurança; a direção da batida não dá para ouvir, então o app mostra, toca junto e pede a sua autoavaliação. Fontes e limites no [plano do violão](docs/plano-violao.md).
 
 ---
 
@@ -194,8 +197,9 @@ src/
   data/        músicas embutidas e currículo
   state/       configurações, progresso (localStorage) e gamificação (níveis, missões, metas)
   lib/         roteador, store, IndexedDB, Firebase (conta, sincronização, amigos, chat, músicas na nuvem)
-public/        ícones, manifesto PWA, service worker, amostras de piano
-tests/         testes (notação, importadores, currículo, mesclagem, gamificação, revisão, regras, detector)
+  guitar/      violão: acordes, batidas, formato de cifra, músicas, currículo, motor de reprodução
+public/        ícones, manifesto PWA, service worker, amostras de piano e de violão de nylon
+tests/         testes (notação, importadores, currículo, mesclagem, gamificação, revisão, regras, detector, violão, afinador)
 ```
 
 As músicas e exercícios embutidos usam uma notação textual compacta (`src/music/notation.ts`), por exemplo:
@@ -226,6 +230,6 @@ SAMPLES_RAW=/caminho/raw npx vitest run tests/detector.bench.test.ts
 ## Créditos e licenças
 
 - Partituras desenhadas com [VexFlow](https://github.com/0xfe/vexflow) (MIT) e fonte Bravura (SIL OFL).
-- Som de piano: **FluidR3_GM** (Frank Wen), via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) — Creative Commons Attribution 3.0.
+- Som de piano e de violão de nylon: **FluidR3_GM** (Frank Wen), via [midi-js-soundfonts](https://github.com/gleitz/midi-js-soundfonts) — Creative Commons Attribution 3.0.
 - Leitura de MIDI: [@tonejs/midi](https://github.com/Tonejs/Midi) (MIT). Descompactação .mxl: [fflate](https://github.com/101arrowz/fflate) (MIT).
 - Músicas embutidas: domínio público / tradicionais, em arranjos simplificados.

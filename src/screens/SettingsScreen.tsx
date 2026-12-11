@@ -7,6 +7,7 @@ import { account } from '../lib/account';
 import { Seg, Toggle } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { initMidi, input } from '../audio/input';
+import { InstrumentSwitch } from '../components/InstrumentSwitch';
 
 export function SettingsScreen() {
   const s = useStore(settings);
@@ -43,6 +44,14 @@ export function SettingsScreen() {
     <div>
       <div className="page-header">
         <h1>Configurações</h1>
+      </div>
+
+      <div className="card">
+        <h3>Instrumento</h3>
+        <InstrumentSwitch />
+        <p className="small muted" style={{ margin: '8px 0 0' }}>
+          Muda a trilha, as músicas e os treinos. Conta, sequência, XP e amigos são os mesmos para os dois.
+        </p>
       </div>
 
       <div className="card">

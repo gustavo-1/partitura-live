@@ -24,9 +24,12 @@ export interface Settings {
   avatar: string;
   /** músicas importadas vão para a biblioteca de todos */
   shareImports: boolean;
+  /** instrumento ativo: muda Trilha, Músicas e Treino */
+  instrument: 'piano' | 'violao';
 }
 
 export const defaultSettings: Settings = {
+  instrument: 'piano',
   naming: 'solfege',
   showNoteNames: false,
   keyLabels: 'c',

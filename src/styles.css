@@ -2933,3 +2933,559 @@ a.chip-btn {
   stroke-width: 3px;
   stroke-linejoin: round;
 }
+
+/* ===== Violão ===== */
+.home-instrument {
+  margin: -4px 0 14px;
+}
+.instrument-switch button {
+  white-space: nowrap;
+}
+.instrument-switch.compact button {
+  padding: 6px 10px;
+  font-size: 13px;
+  min-height: 32px;
+}
+
+/* diagrama de acorde (SVG) */
+.chord-diagram {
+  display: block;
+  overflow: visible;
+  flex-shrink: 0;
+}
+.chord-diagram.clickable {
+  cursor: pointer;
+  border-radius: 10px;
+}
+.chord-diagram.clickable:hover .cd-line {
+  stroke: var(--accent);
+}
+.chord-diagram.target {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.chord-diagram.clickable:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.cd-title {
+  fill: var(--ink);
+  font-weight: 800;
+}
+.cd-line {
+  stroke: var(--ink-2);
+}
+.cd-base {
+  fill: var(--muted);
+  font-weight: 700;
+}
+.cd-x {
+  fill: var(--muted);
+  font-weight: 700;
+}
+.cd-open {
+  fill: none;
+  stroke: var(--ink-2);
+  stroke-width: 1.6;
+}
+.cd-finger {
+  fill: var(--ink);
+}
+.cd-finger.anchor {
+  fill: var(--accent);
+}
+.cd-num {
+  fill: var(--surface);
+  font-weight: 800;
+  pointer-events: none;
+}
+.cd-open.st-ok {
+  stroke: var(--ok);
+  stroke-width: 2.6;
+}
+.cd-open.st-bad {
+  stroke: var(--bad);
+  stroke-width: 2.6;
+}
+.cd-open.st-wait,
+.cd-finger.st-wait {
+  stroke: var(--accent);
+  stroke-width: 2.6;
+}
+.cd-finger.st-ok {
+  fill: var(--ok);
+}
+.cd-finger.st-bad {
+  fill: var(--bad);
+}
+.cd-dot-state.st-ok {
+  fill: var(--ok);
+}
+.cd-dot-state.st-bad {
+  fill: var(--bad);
+}
+.cd-dot-state.st-wait {
+  fill: var(--accent);
+}
+
+/* faixa da batida */
+.strum-strip {
+  display: grid;
+  gap: 3px;
+  user-select: none;
+}
+.ss-slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 3px 0 4px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid transparent;
+  transition:
+    background 0.08s,
+    transform 0.08s;
+}
+.ss-slot.beat {
+  background: var(--bg-2);
+}
+.ss-slot.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+.ss-accent {
+  height: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 12px;
+}
+.ss-glyph {
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ink);
+}
+.ss-arrow {
+  width: 18px;
+  height: 30px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ss-arrow.faded {
+  opacity: 0.2;
+}
+.ss-slot.on .ss-glyph {
+  color: var(--accent);
+}
+.ss-x {
+  font-size: 22px;
+  color: var(--bad);
+}
+.ss-p {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--lh);
+}
+.ss-rest {
+  color: var(--muted);
+}
+.ss-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.ss-slot.beat .ss-count {
+  color: var(--ink);
+}
+.strum-strip.compact .ss-glyph {
+  height: 24px;
+}
+.strum-strip.compact .ss-arrow {
+  height: 22px;
+}
+
+/* cifra: acordes sobre a letra, compassos separados por barras */
+.cifra {
+  font-size: 17px;
+  line-height: 1.3;
+  margin: 14px 0 8px;
+}
+.cifra-section {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  margin: 14px 0 4px;
+}
+.cifra-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  row-gap: 6px;
+  padding: 4px 6px;
+  border-radius: 10px;
+  margin-bottom: 4px;
+}
+.cifra-line.current {
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.cifra-pickup {
+  display: inline-flex;
+  align-items: flex-end;
+  padding: 0 4px 0 0;
+  color: var(--ink-2);
+  white-space: pre;
+}
+.cifra-bar {
+  display: inline-flex;
+  align-items: flex-end;
+  border-left: 2px solid var(--line);
+  padding: 0 6px 0 6px;
+  min-width: 52px;
+  border-radius: 0 8px 8px 0;
+  cursor: pointer;
+}
+.cifra-bar.on {
+  background: var(--accent-soft);
+  border-left-color: var(--accent);
+}
+.cifra-seg {
+  display: inline-flex;
+  flex-direction: column;
+  margin-right: 4px;
+}
+.cifra-chord {
+  font-weight: 800;
+  color: var(--accent);
+  font-size: 15px;
+  min-height: 19px;
+  white-space: pre;
+}
+.cifra-chord[role='button'] {
+  cursor: pointer;
+}
+.cifra-chord[role='button']:hover {
+  text-decoration: underline;
+}
+.cifra-text {
+  white-space: pre;
+  color: var(--ink);
+}
+
+/* tela de tocar */
+.gsong {
+  padding-bottom: 8px;
+}
+.gsong-chords {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 10px 0;
+}
+.gsong-chord {
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 4px 6px 2px;
+  transition:
+    border-color 0.1s,
+    transform 0.1s;
+}
+.gsong-chord.on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.gsong-chord.next {
+  border-color: var(--accent-2);
+  border-style: dashed;
+}
+.gsong-strum {
+  margin: 10px 0;
+}
+.gsong-count {
+  position: fixed;
+  left: 50%;
+  top: 40%;
+  transform: translate(-50%, -50%);
+  font-size: 96px;
+  font-weight: 900;
+  color: var(--accent);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  border-radius: 28px;
+  padding: 4px 34px;
+  box-shadow: var(--shadow-lg);
+  pointer-events: none;
+  z-index: 40;
+}
+.gsong-bar {
+  position: sticky;
+  bottom: calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px;
+  margin-top: 12px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--shadow-lg);
+}
+.gsong-bar .btn.primary {
+  flex: 1;
+  min-width: 130px;
+}
+.gsong.embedded .gsong-bar {
+  bottom: 8px;
+}
+@media (min-width: 900px) {
+  .gsong-bar {
+    bottom: 16px;
+  }
+}
+.tab-view {
+  min-height: 90px;
+  margin: 8px 0;
+  background: var(--paper);
+  border-radius: 12px;
+  padding: 6px 4px;
+  overflow-x: auto;
+}
+.tab-view svg {
+  display: block;
+  max-width: 100%;
+}
+.chord-chip {
+  font-weight: 800;
+  color: var(--accent);
+}
+
+/* afinador */
+.tuner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+.tuner-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 74px;
+  justify-content: center;
+}
+.tuner-note b {
+  font-size: 44px;
+  line-height: 1;
+}
+.tuner-note span {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.tuner-note.ok b {
+  color: var(--ok);
+}
+.tuner-gauge {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  height: 64px;
+  border-radius: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.tuner-scale {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 4px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.tuner-zone {
+  position: absolute;
+  left: 45%;
+  width: 10%;
+  top: 0;
+  bottom: 0;
+  background: var(--ok-soft);
+  border-left: 1px solid var(--ok);
+  border-right: 1px solid var(--ok);
+}
+.tuner-needle {
+  position: absolute;
+  top: 6px;
+  bottom: 18px;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--warn);
+  transition: left 0.12s ease-out;
+}
+.tuner-needle.ok {
+  background: var(--ok);
+}
+.tuner-cents {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  color: var(--ink-2);
+  min-height: 20px;
+}
+.tuner-msg {
+  margin: 0;
+  text-align: center;
+  font-weight: 650;
+  min-height: 22px;
+}
+.tuner-msg.ok {
+  color: var(--ok);
+}
+.tuner-strings,
+.strings-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  width: 100%;
+  max-width: 460px;
+}
+.tuner-string {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 8px 2px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.tuner-string b {
+  font-size: 15px;
+}
+.tuner-string span {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 650;
+}
+.tuner-string.target {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.tuner-string.on {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.tuner-string.done span {
+  color: var(--ok);
+  font-weight: 800;
+}
+
+/* minuto de trocas */
+.changes-pair {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.changes-arrow {
+  font-size: 28px;
+  color: var(--muted);
+}
+.changes-timer {
+  font-size: 56px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+.changes-tap {
+  min-width: 220px;
+  min-height: 72px;
+  font-size: 20px;
+}
+
+/* compassos de um exercício */
+.bar-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.bar-dots i {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 34px;
+  text-align: center;
+  padding: 3px 6px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.bar-dots i.past {
+  color: var(--ink-2);
+}
+.bar-dots i.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* dicionário */
+.chord-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap: 8px;
+  margin: 8px 0;
+}
+.chord-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 6px 4px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}
+.chord-tile:hover {
+  border-color: var(--accent-2);
+}
+.tool-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  width: 100%;
+}
+.tool-ic {
+  font-size: 30px;
+  line-height: 1;
+  width: 44px;
+  text-align: center;
+  flex-shrink: 0;
+}
