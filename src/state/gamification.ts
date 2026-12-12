@@ -233,6 +233,17 @@ export const QUESTS: QuestDef[] = [
     href: () => '/treino/trocas',
   },
   {
+    id: 'g-strum',
+    inst: 'violao',
+    icon: '🥁',
+    title: 'Treinar a batida no tempo',
+    why: 'A mão direita firme no tempo é o que faz o violão soar como música — e o microfone mostra se você adianta ou atrasa.',
+    target: 1,
+    group: 'review',
+    metric: (p) => dayCount(p, 'gstrum'),
+    href: () => '/treino/batida',
+  },
+  {
     id: 'g-lesson',
     inst: 'violao',
     icon: '📘',

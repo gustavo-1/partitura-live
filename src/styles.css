@@ -3491,6 +3491,85 @@ a.chip-btn {
   opacity: 0.75;
 }
 
+/* batida no tempo */
+.cal-dots {
+  display: flex;
+  gap: 6px;
+}
+.cal-dots i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+}
+.cal-dots i.hit {
+  background: var(--ok);
+  border-color: var(--ok);
+}
+.cal-dots i.miss {
+  border-color: var(--bad);
+}
+.timing-grid {
+  display: grid;
+  gap: 3px;
+}
+.timing-grid .tg {
+  height: 26px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.timing-grid .tg.ghost,
+.timing-grid .tg.quiet {
+  background: transparent;
+  border-style: dashed;
+}
+.timing-grid .tg.ok {
+  background: var(--ok-soft);
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.timing-grid .tg.early,
+.timing-grid .tg.late {
+  background: #fef3c7;
+  border-color: #d97706;
+  color: #b45309;
+}
+.timing-grid .tg.miss,
+.timing-grid .tg.extra {
+  background: var(--bad-soft);
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.timing-grid .tg.live {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.ok-text {
+  color: var(--ok);
+  font-weight: 650;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) .timing-grid .tg.early,
+  :root:not([data-theme='light']) .timing-grid .tg.late {
+    background: #3b2a0a;
+    color: #fbbf24;
+    border-color: #b45309;
+  }
+}
+:root[data-theme='dark'] .timing-grid .tg.early,
+:root[data-theme='dark'] .timing-grid .tg.late {
+  background: #3b2a0a;
+  color: #fbbf24;
+  border-color: #b45309;
+}
+
 /* compassos de um exercício */
 .bar-dots {
   display: flex;

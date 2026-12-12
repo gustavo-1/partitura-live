@@ -188,12 +188,14 @@ export class OnsetTracker {
    * livre: serve quando já se sabe quando a batida deveria vir (treino de batida no tempo).
    * Assim pega a batida para cima fraca logo depois de uma para baixo, sem inventar batidas
    * no resto do tempo. Devolve o instante da primeira corda, ou null.
+   * `strict`: usa o limiar da detecção livre (para conferir se tocou onde não devia — o som que
+   * continua de uma batida anterior não pode virar uma batida a mais).
    */
-  hitNear(t0: number, t1: number): { t: number; strength: number } | null {
+  hitNear(t0: number, t1: number, strict = false): { t: number; strength: number } | null {
     let best: { t: number; s: number; med: number; rms: number } | null = null;
     for (const h of this.history) if (h.t >= t0 && h.t <= t1 && (!best || h.s - h.med > best.s - best.med)) best = h;
     if (!best || best.rms < 0.003) return null;
-    const thr = best.med * 1.3 + Math.max(MIN_SUM * 0.6, this.strength * 0.12);
+    const thr = strict ? best.med * 1.5 + Math.max(MIN_SUM, this.strength * 0.3) : best.med * 1.3 + Math.max(MIN_SUM * 0.6, this.strength * 0.12);
     if (best.s < thr) return null;
     return { t: best.t, strength: this.strength ? best.s / this.strength : 1 };
   }

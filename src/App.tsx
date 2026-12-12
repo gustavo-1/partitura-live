@@ -40,6 +40,7 @@ const GuitarLessonScreen = lazy(() => import('./screens/guitar/GuitarLessonScree
 const TunerScreen = lazy(() => import('./screens/guitar/TunerScreen'));
 const ChangesScreen = lazy(() => import('./screens/guitar/ChangesScreen'));
 const ChordBook = lazy(() => import('./screens/guitar/ChordBook'));
+const StrumScreen = lazy(() => import('./screens/guitar/StrumScreen'));
 const GuitarPath = lazy(() => import('./screens/guitar/GuitarPath').then((m) => ({ default: m.GuitarPath })));
 const GuitarLibrary = lazy(() => import('./screens/guitar/GuitarLibrary').then((m) => ({ default: m.GuitarLibrary })));
 const GuitarPracticeHub = lazy(() => import('./screens/guitar/GuitarPracticeHub').then((m) => ({ default: m.GuitarPracticeHub })));
@@ -122,6 +123,7 @@ export function App() {
       else if (second === 'afinador') page = <TunerScreen />;
       else if (second === 'trocas') page = <ChangesScreen />;
       else if (second === 'acordes') page = <ChordBook />;
+      else if (second === 'batida') page = <StrumScreen />;
       else if (second === 'revisao') {
         page = <ReviewScreen />;
         full = true;

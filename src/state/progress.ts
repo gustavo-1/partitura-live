@@ -61,6 +61,8 @@ export interface Progress {
   guide?: { treble?: number; bass?: number };
   /** violão: minuto de trocas — recorde por par de acordes ("D|A7"), quantas vezes treinou e quando */
   changes?: Record<string, { best: number; n: number; last: number }>;
+  /** violão: treino de batida no tempo — melhor nota por batida (id do padrão) e o bpm dela */
+  strums?: Record<string, { best: number; bpm: number; n: number; last: number }>;
   updatedAt: number;
 }
 
@@ -317,6 +319,19 @@ export function completeGuideStage(clef: 'treble' | 'bass', stage: number) {
   });
 }
 
+/** Violão: resultado de um treino de batida no tempo (nota 0..1 no bpm dado). */
+export function recordStrumTiming(pattern: string, score: number, bpm: number) {
+  progress.set((p) => {
+    const cur = p.strums?.[pattern] ?? { best: 0, bpm: 0, n: 0, last: 0 };
+    // melhor = maior nota; empate (ou nota alta) em bpm maior também conta como melhora
+    const better = score > cur.best + 0.001 || (score >= 0.85 && bpm > cur.bpm);
+    const next = { best: better ? score : cur.best, bpm: better ? bpm : cur.bpm, n: cur.n + 1, last: Date.now() };
+    return { ...p, strums: { ...p.strums, [pattern]: next }, updatedAt: Date.now() };
+  });
+  addXp(3 + Math.round(score * 7));
+  bumpDay('gstrum');
+}
+
 /** Chave de um par de acordes (a ordem não importa). */
 export const changeKey = (a: string, b: string) => [a, b].sort().join('|');
 
@@ -441,6 +456,14 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
         const x = a.changes?.[k];
         const y = b.changes?.[k];
         return [k, { best: Math.max(x?.best ?? 0, y?.best ?? 0), n: Math.max(x?.n ?? 0, y?.n ?? 0), last: Math.max(x?.last ?? 0, y?.last ?? 0) }];
+      }),
+    ),
+    strums: Object.fromEntries(
+      [...new Set([...Object.keys(a.strums ?? {}), ...Object.keys(b.strums ?? {})])].map((k) => {
+        const x = a.strums?.[k];
+        const y = b.strums?.[k];
+        const top = (x?.best ?? 0) >= (y?.best ?? 0) ? x : y;
+        return [k, { best: top?.best ?? 0, bpm: top?.bpm ?? 0, n: Math.max(x?.n ?? 0, y?.n ?? 0), last: Math.max(x?.last ?? 0, y?.last ?? 0) }];
       }),
     ),
     updatedAt: Math.max(a.updatedAt, b.updatedAt ?? 0),

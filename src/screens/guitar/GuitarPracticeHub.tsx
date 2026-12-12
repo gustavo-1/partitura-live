@@ -11,6 +11,12 @@ const TOOLS = [
     title: 'Minuto de trocas',
     desc: 'Quantas trocas limpas você faz em um minuto entre dois acordes. O app guarda o recorde de cada par e sugere os que estão mais lentos.',
   },
+  {
+    href: '/treino/batida',
+    icon: '🥁',
+    title: 'Batida no tempo',
+    desc: 'Toque a batida junto com o clique: o microfone mostra cada batida no tempo, adiantada ou atrasada.',
+  },
   { href: '/treino/acordes', icon: '📖', title: 'Dicionário de acordes', desc: 'Desenho, som e conferência corda por corda de cada acorde.' },
 ];
 

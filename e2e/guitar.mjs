@@ -81,7 +81,7 @@ await page.waitForTimeout(400);
 ok((await stored('pl.settings'))?.instrument === 'violao', 'escolha do instrumento fica salva');
 const quests = (await page.textContent('.quests')).replace(/\s+/g, ' ');
 ok(
-  /Afinar as 6 cordas|minuto de trocas/.test(quests) && /lição da trilha do violão|música junto com o app/.test(quests),
+  /Afinar as 6 cordas|minuto de trocas|batida no tempo/.test(quests) && /lição da trilha do violão|música junto com o app/.test(quests),
   'missões do dia são do violão',
 );
 ok(!/partitura|primeira vista|de ouvido|leitura/i.test(quests), 'nenhuma missão do piano no violão');

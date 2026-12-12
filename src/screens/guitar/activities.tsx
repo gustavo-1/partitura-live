@@ -11,6 +11,7 @@ import { usePitch } from '../../guitar/usePitch';
 import { holdChordCheck, useChordCheck } from '../../guitar/useChordCheck';
 import { quietHint, wrongHint } from '../../guitar/chordHints';
 import { MicLevel } from '../../components/guitar/MicLevel';
+import { StrumTimer } from '../../components/guitar/StrumTimer';
 import { preloadGuitar } from '../../audio/guitar';
 import { resumeAudio } from '../../audio/context';
 import { ChordDiagram, type StringState } from '../../components/guitar/ChordDiagram';
@@ -592,6 +593,7 @@ function StrumAct({ activity, onComplete }: GActProps<Extract<GActivity, { type:
   useEngineLoop(engine);
   const [ended, setEnded] = useState<null | 'listen' | 'along'>(null);
   const [heard, setHeard] = useState(false);
+  const [timing, setTiming] = useState(false);
   useEffect(() => {
     engine.onEnd = () => {
       setEnded(engine.opts.mode);
@@ -637,6 +639,25 @@ function StrumAct({ activity, onComplete }: GActProps<Extract<GActivity, { type:
         </button>
         <BpmInput bpm={Math.round(engine.opts.tempo)} onSet={(b) => engine.setOptions({ tempo: b })} className="chip" />
       </div>
+      {!timing ? (
+        <button
+          className="btn sm ghost"
+          onClick={() => {
+            engine.stop();
+            setTiming(true);
+          }}
+        >
+          <Icon name="mic" size={14} /> Conferir no tempo pelo microfone
+        </button>
+      ) : (
+        <div className="card flat">
+          <b className="small">No tempo, pelo microfone</b>
+          <p className="tiny muted" style={{ margin: '2px 0 8px' }}>
+            Segure o {unique[0]} e toque a batida junto com o clique. O app mostra cada batida: no tempo, adiantada ou atrasada.
+          </p>
+          <StrumTimer pattern={engine.pattern} bpm={Math.round(engine.opts.tempo)} bars={2} onResult={(r) => onComplete(Math.max(0.3, r.score))} />
+        </div>
+      )}
       {ended === 'along' && (
         <div className="card flat" aria-live="polite">
           <b>Como foi?</b>

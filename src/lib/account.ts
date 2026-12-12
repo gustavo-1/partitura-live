@@ -130,8 +130,8 @@ interface RemoteDoc {
 
 /** Campos das configurações que viajam com a conta (os do aparelho ficam locais). */
 function shareableSettings(s: Settings): Partial<Settings> {
-  const { firebaseConfig: _f, latencyMs: _l, micSensitivity: _m, keyboardSize: _k, computerKeyboard: _c, onboarded: _o, ...rest } = s;
-  void [_f, _l, _m, _k, _c, _o];
+  const { firebaseConfig: _f, latencyMs: _l, latencyCalibrated: _lc, micSensitivity: _m, keyboardSize: _k, computerKeyboard: _c, onboarded: _o, ...rest } = s;
+  void [_f, _l, _lc, _m, _k, _c, _o];
   return rest;
 }
 

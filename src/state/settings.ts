@@ -11,6 +11,8 @@ export interface Settings {
   showKeyHints: boolean;
   micSensitivity: number;
   latencyMs: number;
+  /** o atraso do microfone já foi medido (treino de batida do violão) */
+  latencyCalibrated: boolean;
   /** tamanho do teclado físico: define a faixa mostrada */
   keyboardSize: 49 | 61 | 76 | 88;
   theme: 'system' | 'light' | 'dark';
@@ -36,6 +38,7 @@ export const defaultSettings: Settings = {
   showKeyHints: true,
   micSensitivity: 0.5,
   latencyMs: 60,
+  latencyCalibrated: false,
   keyboardSize: 61,
   theme: 'system',
   pianoVolume: 0.8,
