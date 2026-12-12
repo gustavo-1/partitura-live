@@ -89,7 +89,7 @@ await shot(page, 'home');
 
 // ---------- trilha e músicas pelo menu ----------
 await page.click('.bottom-nav >> text=Trilha');
-await page.waitForSelector('text=Trilha do violão');
+await page.waitForSelector('h1:has-text("Trilha do violão")');
 ok(await page.isVisible('.lesson-item.next:has-text("Conheça o violão")'), 'trilha do violão com a primeira lição como próxima');
 await page.click('.bottom-nav >> text=Músicas');
 await page.waitForSelector('h1:has-text("Músicas")');
@@ -147,8 +147,12 @@ ok(await page.isVisible('.result-hero'), 'lição concluída');
 ok((await page.textContent('.result-hero .big'))?.trim() === '100%', 'respostas certas dão 100%');
 await page.waitForTimeout(400);
 ok((await stored('pl.progress'))?.lessons?.['v-1-1']?.stars === 3, 'lição com 3 estrelas no progresso');
+// botão "Próxima" abre a lição seguinte do começo (antes ficava na tela de resultado)
+await page.click('.result-hero button:has-text("Próxima")');
+await page.waitForSelector('.lesson-heading:has-text("Nomes das cordas")', { timeout: 5000 }).catch(() => {});
+ok((await page.isVisible('.lesson-heading:has-text("Nomes das cordas")')) && !(await page.isVisible('.result-hero')), 'botão “Próxima” abre a lição seguinte');
 await page.goto(BASE + '#/trilha');
-await page.waitForSelector('text=Trilha do violão');
+await page.waitForSelector('h1:has-text("Trilha do violão")');
 ok(await page.isVisible('.lesson-item.next:has-text("Nomes das cordas")'), 'próxima lição liberada');
 
 // ---------- dicionário de acordes ----------
@@ -196,10 +200,10 @@ ok(ch?.['A7|D']?.best === 8, 'recorde do par salvo');
 await page.goto(BASE + '#/');
 await page.click('.instrument-switch button:has-text("Piano")');
 await page.waitForTimeout(300);
-ok(!(await page.isVisible('text=Trilha do violão')) && !(await page.isVisible('text=Conheça o violão')), 'voltar ao Piano mostra a tela do piano');
+ok(!(await page.isVisible('h1:has-text("Trilha do violão")')) && !(await page.isVisible('text=Conheça o violão')), 'voltar ao Piano mostra a tela do piano');
 await page.goto(BASE + '#/trilha');
 await page.waitForTimeout(500);
-ok(!(await page.isVisible('text=Trilha do violão')), 'trilha do piano');
+ok(!(await page.isVisible('h1:has-text("Trilha do violão")')), 'trilha do piano');
 
 ok(errors.length === 0, 'sem erros na página' + (errors.length ? ': ' + errors.join(' | ') : ''));
 await browser.close();

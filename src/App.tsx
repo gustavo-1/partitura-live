@@ -94,12 +94,12 @@ export function App() {
       break;
     case 'violao':
       if (second === 'licao') {
-        page = <GuitarLessonScreen id={third ?? ''} />;
+        page = <GuitarLessonScreen key={third} id={third ?? ''} />; // key: a próxima lição começa do zero
         full = true;
       } else page = <GuitarSongScreen id={decodeURIComponent(second ?? '')} query={route.query} />;
       break;
     case 'licao':
-      page = <LessonScreen id={second} />;
+      page = <LessonScreen key={second} id={second} />;
       full = true;
       break;
     case 'musicas':
