@@ -2,13 +2,14 @@ import type { ReactNode } from 'react';
 import { allGuitarLessons, findGuitarLesson } from '../../guitar/curriculum';
 import { guitarSong, guitarSongs, isGuitarSongId } from '../../guitar/songs';
 import { useStore } from '../../lib/store';
-import { progress } from '../../state/progress';
+import { dayCount, progress, today } from '../../state/progress';
 import { navigate } from '../../lib/router';
 import { Icon } from '../../components/Icon';
 import { ProgressBar } from '../../components/ui';
 import { nextGuitarLessonId } from './GuitarPath';
 import { GuitarSongCard } from './GuitarLibrary';
 import type { GuitarSong } from '../../guitar/song';
+import { dueItems, reviewItems } from '../../guitar/review';
 
 /** Parte da tela inicial quando o instrumento é o violão. `dash` = meta do dia + missões (comuns aos dois). */
 export default function GuitarHome({ dash }: { dash: ReactNode }) {
@@ -31,6 +32,9 @@ export default function GuitarHome({ dash }: { dash: ReactNode }) {
     .slice(0, 4);
   // par de acordes com o pior recorde (o que mais precisa de treino)
   const slowest = Object.entries(p.changes ?? {}).sort((a, b) => a[1].best - b[1].best)[0];
+  const reviewable = reviewItems((id) => (p.lessons[id]?.stars ?? 0) > 0);
+  const due = dueItems(reviewable, p.greview, today()).length;
+  const reviewedToday = dayCount(p, 'greviews') > 0;
 
   const hero = (
     <div className="hero">
@@ -68,6 +72,23 @@ export default function GuitarHome({ dash }: { dash: ReactNode }) {
       {firstTime && hero}
       {dash}
       {!firstTime && hero}
+
+      {reviewable.length > 0 && (
+        <button className={'card review-cta' + (due > 0 && !reviewedToday ? ' big' : '')} onClick={() => navigate('/treino/revisao')}>
+          <span className="review-ic-sm">🔁</span>
+          <span style={{ flex: 1, textAlign: 'left' }}>
+            <b>Revisão do violão</b>
+            <span className="small muted" style={{ display: 'block' }}>
+              {due > 0
+                ? `${due} ${due === 1 ? 'item pronto' : 'itens prontos'} para revisar: acordes de memória, trocas e batidas · ~4 min`
+                : reviewedToday
+                  ? '✓ Revisado hoje. O que você acertou volta daqui a alguns dias.'
+                  : 'Tudo em dia. Acordes, trocas e batidas voltam no dia certo.'}
+            </span>
+          </span>
+          <Icon name="next" />
+        </button>
+      )}
 
       <div className="section-title">
         <h2>Treino rápido</h2>

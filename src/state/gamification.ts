@@ -81,6 +81,8 @@ export interface QuestDef {
   metric: (p: Progress) => number;
   href: (p: Progress) => string;
   needsFriends?: boolean;
+  /** só entra no sorteio quando faz sentido (ex.: já há o que revisar) */
+  available?: (p: Progress) => boolean;
   /** só para este instrumento (sem valor = vale para os dois) */
   inst?: Instrument;
 }
@@ -244,6 +246,19 @@ export const QUESTS: QuestDef[] = [
     href: () => '/treino/batida',
   },
   {
+    id: 'g-review',
+    inst: 'violao',
+    icon: '🔁',
+    title: 'Fazer a revisão do violão',
+    why: 'Montar de memória os acordes, trocas e batidas que já aprendeu, no dia certo, é o que faz eles ficarem.',
+    target: 1,
+    group: 'review',
+    // os itens de revisão começam na unidade 2 (5ª lição)
+    available: (p) => Object.entries(p.lessons).filter(([id, l]) => id.startsWith('v-') && (l?.stars ?? 0) > 0).length >= 5,
+    metric: (p) => dayCount(p, 'greviews'),
+    href: () => '/treino/revisao',
+  },
+  {
     id: 'g-lesson',
     inst: 'violao',
     icon: '📘',
@@ -279,7 +294,12 @@ export function pickQuests(day: string, friends: number, p: Progress, inst: Inst
   const allDone = allLessons().every((x) => (p.lessons[x.lesson.id]?.stars ?? 0) > 0);
   (['review', 'learn', 'extra'] as QuestGroup[]).forEach((g, i) => {
     const opts = QUESTS.filter(
-      (q) => q.group === g && (!q.inst || q.inst === inst) && (!q.needsFriends || friends > 0) && !(q.id === 'lesson' && allDone),
+      (q) =>
+        q.group === g &&
+        (!q.inst || q.inst === inst) &&
+        (!q.needsFriends || friends > 0) &&
+        !(q.id === 'lesson' && allDone) &&
+        (!q.available || q.available(p)),
     );
     out.push(opts[hash(day + ':' + i) % opts.length].id);
   });

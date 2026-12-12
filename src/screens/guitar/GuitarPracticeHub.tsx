@@ -1,9 +1,17 @@
 import { navigate } from '../../lib/router';
 import { useStore } from '../../lib/store';
-import { progress } from '../../state/progress';
+import { progress, today } from '../../state/progress';
 import { InstrumentSwitch } from '../../components/InstrumentSwitch';
+import { dueItems, reviewItems } from '../../guitar/review';
+
 
 const TOOLS = [
+  {
+    href: '/treino/revisao',
+    icon: '🔁',
+    title: 'Revisão do violão',
+    desc: 'Acordes de memória, trocas e batidas que você já aprendeu, de volta no dia certo (repetição espaçada).',
+  },
   { href: '/treino/afinador', icon: '🎚️', title: 'Afinador', desc: 'Pelo microfone, corda a corda. Afine antes de cada prática — cordas de nylon desafinam fácil.' },
   {
     href: '/treino/trocas',
@@ -23,6 +31,11 @@ const TOOLS = [
 export function GuitarPracticeHub() {
   const p = useStore(progress);
   const pairs = Object.entries(p.changes ?? {}).length;
+  const due = dueItems(
+    reviewItems((id) => (p.lessons[id]?.stars ?? 0) > 0),
+    p.greview,
+    today(),
+  ).length;
   return (
     <div>
       <div className="page-header">
@@ -40,6 +53,11 @@ export function GuitarPracticeHub() {
                 {t.desc}
               </span>
               {t.href === '/treino/trocas' && pairs > 0 && <span className="tiny muted">{pairs} pares treinados</span>}
+              {t.href === '/treino/revisao' && due > 0 && (
+                <span className="tiny" style={{ color: 'var(--accent)', fontWeight: 700 }}>
+                  {due} {due === 1 ? 'item pronto' : 'itens prontos'} para hoje
+                </span>
+              )}
             </span>
           </button>
         ))}

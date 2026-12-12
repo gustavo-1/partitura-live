@@ -63,6 +63,8 @@ export interface Progress {
   changes?: Record<string, { best: number; n: number; last: number }>;
   /** violão: treino de batida no tempo — melhor nota por batida (id do padrão) e o bpm dela */
   strums?: Record<string, { best: number; bpm: number; n: number; last: number }>;
+  /** violão: revisão espaçada (caixa de Leitner 0..4 e próxima data) de acordes, trocas e batidas */
+  greview?: Record<string, { box: number; due: string; n: number; last: number }>;
   updatedAt: number;
 }
 
@@ -332,6 +334,18 @@ export function recordStrumTiming(pattern: string, score: number, bpm: number) {
   bumpDay('gstrum');
 }
 
+/** Violão: resultado de um item da revisão espaçada (acorde, troca ou batida). */
+export function recordGuitarReview(key: string, state: { box: number; due: string; n: number; last: number }) {
+  progress.set((p) => ({ ...p, greview: { ...p.greview, [key]: state }, updatedAt: Date.now() }));
+}
+
+/** Violão: fim de uma sessão de revisão. */
+export function finishGuitarReview(correct: number) {
+  addXp(5 + correct * 2);
+  bumpDay('greviews');
+  checkBadges();
+}
+
 /** Chave de um par de acordes (a ordem não importa). */
 export const changeKey = (a: string, b: string) => [a, b].sort().join('|');
 
@@ -464,6 +478,14 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
         const y = b.strums?.[k];
         const top = (x?.best ?? 0) >= (y?.best ?? 0) ? x : y;
         return [k, { best: top?.best ?? 0, bpm: top?.bpm ?? 0, n: Math.max(x?.n ?? 0, y?.n ?? 0), last: Math.max(x?.last ?? 0, y?.last ?? 0) }];
+      }),
+    ),
+    // revisão: vale o registro mais recente de cada item
+    greview: Object.fromEntries(
+      [...new Set([...Object.keys(a.greview ?? {}), ...Object.keys(b.greview ?? {})])].map((k) => {
+        const x = a.greview?.[k];
+        const y = b.greview?.[k];
+        return [k, !y || (x && x.last >= y.last) ? x! : y];
       }),
     ),
     updatedAt: Math.max(a.updatedAt, b.updatedAt ?? 0),

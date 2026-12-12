@@ -3570,6 +3570,69 @@ a.chip-btn {
   border-color: #b45309;
 }
 
+/* revisão espaçada do violão */
+.greview-name {
+  font-size: 56px;
+  font-weight: 800;
+  line-height: 1.1;
+}
+.greview-seq {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.greview-seq span {
+  min-width: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid var(--line);
+  font-weight: 800;
+  font-size: 20px;
+}
+.greview-seq span.done {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+.greview-seq span.now {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.greview-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  margin: 4px 0 10px;
+}
+.greview-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--surface-2);
+}
+.greview-foot.ok {
+  background: var(--ok-soft);
+}
+.greview-foot.bad {
+  background: var(--bad-soft);
+}
+.greview-list {
+  list-style: none;
+  padding: 0;
+  margin: 16px auto 0;
+  max-width: 360px;
+  text-align: left;
+}
+.greview-list li {
+  padding: 4px 0;
+}
+
 /* compassos de um exercício */
 .bar-dots {
   display: flex;
