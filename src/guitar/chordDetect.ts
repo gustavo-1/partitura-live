@@ -162,13 +162,26 @@ function candidates(target: string): string[] {
   return [target, ...Object.keys(CHORDS).filter((c) => c !== target)];
 }
 
-/** Ordena os candidatos pela semelhança com o som (o esperado entra com a forma mostrada). */
-export function rankChords(chroma: Chroma, target: string, variant = 0): ChordMatch[] {
+/**
+ * Ordena os candidatos pela semelhança com o som. O esperado entra com a forma mostrada
+ * (`variant`) ou, sem ela, com a melhor das suas formas (Sol com o Ré em cima também é Sol).
+ */
+export function rankChords(chroma: Chroma, target: string, variant?: number): ChordMatch[] {
   const obs = norm(chroma);
   const out: ChordMatch[] = [];
   for (const c of candidates(target)) {
-    const m = c === target ? model(c, variant) : model(c, 0);
-    if (m) out.push({ chord: c, score: cosine(obs, m) });
+    if (c === target) {
+      const vs = variant !== undefined ? [variant] : (CHORDS[c] ?? []).map((_, i) => i);
+      let best = -1;
+      for (const v of vs) {
+        const m = model(c, v);
+        if (m) best = Math.max(best, cosine(obs, m));
+      }
+      if (best >= 0) out.push({ chord: c, score: best });
+    } else {
+      const m = model(c, 0);
+      if (m) out.push({ chord: c, score: cosine(obs, m) });
+    }
   }
   return out.sort((a, b) => b.score - a.score);
 }
@@ -191,9 +204,10 @@ const TIE = 0.006;
  * Veredito sobre o acorde esperado. Aceita quando o esperado é o mais parecido (ou empata
  * com um acorde quase igual, como Dó e Dó com nona) e a semelhança passa do mínimo.
  */
-export function judgeChord(chroma: Chroma, target: string, variant = 0): ChordVerdict {
+export function judgeChord(chroma: Chroma, target: string, variant?: number): ChordVerdict {
   const ranked = rankChords(chroma, target, variant);
-  const t = ranked.find((r) => r.chord === target)!;
+  const t = ranked.find((r) => r.chord === target);
+  if (!t) return { ok: false, score: 0, heard: ranked[0]?.chord ?? '', confident: false };
   const best = ranked[0];
   const ok = t.score >= MIN_SCORE && (best.chord === target || best.score - t.score < TIE);
   return { ok, score: t.score, heard: best.chord, confident: best.score >= 0.7 };

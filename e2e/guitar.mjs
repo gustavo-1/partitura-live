@@ -186,7 +186,7 @@ watch(p2);
 await p2.clock.install();
 await p2.goto(BASE + '#/treino/trocas');
 await p2.waitForSelector('text=Minuto de trocas: D ↔ A7');
-await p2.click('button:has-text("Começar")');
+await p2.click('button:has-text("Começar contando eu mesmo")');
 for (let i = 0; i < 7; i++) await p2.click('.changes-tap');
 await p2.keyboard.press('Space');
 // avança o relógio aos poucos (o React também agenda a renderização com timers simulados)

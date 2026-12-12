@@ -8,6 +8,9 @@ import { guitarSong } from '../../guitar/songs';
 import { GuitarEngine } from '../../guitar/engine';
 import { strumChord, arpeggiateChord, playNoteNow } from '../../guitar/play';
 import { usePitch } from '../../guitar/usePitch';
+import { holdChordCheck, useChordCheck } from '../../guitar/useChordCheck';
+import { quietHint, wrongHint } from '../../guitar/chordHints';
+import { MicLevel } from '../../components/guitar/MicLevel';
 import { preloadGuitar } from '../../audio/guitar';
 import { resumeAudio } from '../../audio/context';
 import { ChordDiagram, type StringState } from '../../components/guitar/ChordDiagram';
@@ -177,35 +180,189 @@ function TuneAct({ activity, onComplete }: GActProps<Extract<GActivity, { type: 
 
 /** Aprender um acorde: ouvir, montar e conferir corda por corda pelo microfone. */
 function ChordAct({ activity, onComplete }: GActProps<Extract<GActivity, { type: 'chord' }>>) {
+  const [check, setCheck] = useState<null | 'whole' | 'strings'>(null);
+  const misses = useRef(0);
+  const [states, setStates] = useState<StringState[]>(Array(6).fill(undefined));
+  const [done, setDone] = useState(false);
+  useEffect(() => {
+    if (done) onComplete(Math.max(0.4, 1 - misses.current * 0.15));
+  }, [done, onComplete]);
+  // o próprio app vai tocar: o microfone não deve conferir esse som
+  const listen = (fn: () => Promise<void>) => {
+    holdChordCheck(2.5);
+    void fn();
+  };
+  return (
+    <div className="stack">
+      <h2 style={{ margin: 0 }}>
+        {activity.chord} — {chordLongName(activity.chord)}
+      </h2>
+      {activity.text && <p className="small">{activity.text}</p>}
+      <div style={{ display: 'flex', justifyContent: 'center' }}>
+        <ChordDiagram chord={activity.chord} size={150} states={check ? states : undefined} />
+      </div>
+      <div className="row" style={{ justifyContent: 'center', gap: 6 }}>
+        <button className="btn sm" onClick={() => listen(() => strumChord(activity.chord))}>
+          <Icon name="play" size={14} /> Ouvir o acorde
+        </button>
+        <button className="btn sm" onClick={() => listen(() => arpeggiateChord(activity.chord))}>
+          <Icon name="ear" size={14} /> Corda por corda
+        </button>
+      </div>
+      {done ? (
+        <div className="feedback-line ok">Todas as cordas soaram certas! ✓</div>
+      ) : check === 'whole' ? (
+        <WholeChordCheck
+          chord={activity.chord}
+          onStates={setStates}
+          onMiss={() => misses.current++}
+          onDone={() => setDone(true)}
+          onStrings={() => {
+            setStates(Array(6).fill(undefined));
+            setCheck('strings');
+          }}
+        />
+      ) : check === 'strings' ? (
+        <StringByStringCheck chord={activity.chord} onStates={setStates} onMiss={() => misses.current++} onDone={() => setDone(true)} />
+      ) : (
+        <div className="card flat">
+          <b>Monte o acorde e confira</b>
+          <p className="small muted" style={{ margin: '4px 0 8px' }}>
+            Toque o acorde inteiro numa batida: o app ouve se é o {activity.chord} e se alguma corda ficou abafada. Se algo não soar, confira corda por
+            corda, da mais grossa para a mais fina.
+          </p>
+          <div className="row" style={{ gap: 6 }}>
+            <button
+              className="btn primary sm"
+              onClick={async () => {
+                await resumeAudio();
+                setCheck('whole');
+              }}
+            >
+              <Icon name="mic" size={14} /> Conferir o acorde
+            </button>
+            <button
+              className="btn sm"
+              onClick={async () => {
+                await resumeAudio();
+                setCheck('strings');
+              }}
+            >
+              Corda por corda
+            </button>
+            <button className="btn sm ghost" onClick={() => onComplete(1)}>
+              Soou limpo
+            </button>
+            <button className="btn sm ghost" onClick={() => onComplete(0.5)}>
+              Ainda não
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** O acorde inteiro numa batida: reconhece o acorde e aponta a corda que não soou. */
+function WholeChordCheck({
+  chord,
+  onStates,
+  onMiss,
+  onDone,
+  onStrings,
+}: {
+  chord: string;
+  onStates: (s: StringState[]) => void;
+  onMiss: () => void;
+  onDone: () => void;
+  onStrings: () => void;
+}) {
+  const shape = chordShape(chord)!;
+  const [msg, setMsg] = useState<{ text: string; tone: '' | 'ok' | 'bad' } | null>(null);
+  const [tries, setTries] = useState(0);
+  const { state, level, listening } = useChordCheck(true, chord, {
+    onCheck: (c) => {
+      setTries((t) => t + 1);
+      if (c.ok && !c.quiet.length) {
+        onStates(shape.frets.map((f) => (f === null ? undefined : 'ok')));
+        setMsg({ text: `Soou como ${chord}! ✓`, tone: 'ok' });
+        window.setTimeout(onDone, 900);
+        return;
+      }
+      onMiss();
+      if (c.ok) {
+        onStates(shape.frets.map((f, i) => (f === null ? undefined : c.quiet.includes(i) ? 'bad' : 'ok')));
+        setMsg({ text: quietHint(chord, c.quiet) ?? '', tone: 'bad' });
+      } else {
+        onStates(Array(6).fill(undefined));
+        setMsg({ text: wrongHint(c), tone: 'bad' });
+      }
+    },
+  });
+  return (
+    <div className="card flat" aria-live="polite">
+      <div className="row between">
+        <b>Toque o {chord} inteiro, uma batida, e deixe soar</b>
+        <MicLevel level={level} on={state === 'on'} listening={listening} />
+      </div>
+      <div className={'feedback-line ' + (msg?.tone ?? '')} style={{ marginTop: 4 }}>
+        {msg?.text ??
+          (state === 'on'
+            ? 'Ouvindo…'
+            : state === 'denied'
+              ? 'Microfone bloqueado: use “Soou limpo” ou “Ainda não”.'
+              : state === 'unsupported' || state === 'error'
+                ? 'Não deu para usar o microfone aqui.'
+                : 'Ligando o microfone…')}
+      </div>
+      {tries >= 2 && msg?.tone === 'bad' && (
+        <button className="btn sm" style={{ marginTop: 6 }} onClick={onStrings}>
+          Conferir corda por corda
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Uma corda de cada vez, da mais grossa para a mais fina: diz qual casa ou corda está errada. */
+function StringByStringCheck({
+  chord,
+  onStates,
+  onMiss,
+  onDone,
+}: {
+  chord: string;
+  onStates: (fn: (s: StringState[]) => StringState[]) => void;
+  onMiss: () => void;
+  onDone: () => void;
+}) {
   const st = useStore(settings);
-  const shape = chordShape(activity.chord)!;
+  const shape = chordShape(chord)!;
   const expected = shapeNotes(shape);
   const order = expected.map((m, i) => (m === null ? -1 : i)).filter((i) => i >= 0);
-  const [checking, setChecking] = useState(false);
   const [k, setK] = useState(0);
-  const [states, setStates] = useState<StringState[]>(Array(6).fill(undefined));
   const [hint, setHint] = useState<string | null>(null);
-  const misses = useRef(0);
   const kRef = useRef(0);
   kRef.current = k;
-  const done = k >= order.length;
+  const finished = k >= order.length;
   useEffect(() => {
-    if (done && checking) onComplete(Math.max(0.4, 1 - misses.current * 0.15));
-  }, [done, checking, onComplete]);
-  const { state } = usePitch(checking && !done, {
+    if (finished) onDone();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finished]);
+  const { state } = usePitch(!finished, {
     range: [70, 700],
     onNote: (m) => {
       const s = order[kRef.current];
       if (s === undefined) return;
       const want = expected[s]!;
       if (m === want) {
-        setStates((x) => x.map((v, i) => (i === s ? 'ok' : v)));
+        onStates((x) => x.map((v, i) => (i === s ? 'ok' : v)));
         setHint(null);
         setK((v) => v + 1);
         return;
       }
-      misses.current++;
-      setStates((x) => x.map((v, i) => (i === s ? 'bad' : v)));
+      onMiss();
+      onStates((x) => x.map((v, i) => (i === s ? 'bad' : v)));
       const fret = shape.frets[s]!;
       if (fret > 0 && m === STANDARD_TUNING[s])
         setHint(`A ${stringNumber(s)}ª corda soou solta: o dedo ${shape.fingers[s]} não está prendendo a casa ${fret}. Aperte logo atrás do traste.`);
@@ -217,67 +374,23 @@ function ChordAct({ activity, onComplete }: GActProps<Extract<GActivity, { type:
     },
   });
   const cur = order[k];
+  if (cur === undefined) return null;
   return (
-    <div className="stack">
-      <h2 style={{ margin: 0 }}>
-        {activity.chord} — {chordLongName(activity.chord)}
-      </h2>
-      {activity.text && <p className="small">{activity.text}</p>}
-      <div style={{ display: 'flex', justifyContent: 'center' }}>
-        <ChordDiagram chord={activity.chord} size={150} states={checking ? states : undefined} />
+    <div className="card flat" aria-live="polite">
+      <b>
+        Toque a {stringNumber(cur)}ª corda ({shape.frets[cur] === 0 ? 'solta' : `casa ${shape.frets[cur]}, dedo ${shape.fingers[cur]}`})
+      </b>
+      <div className={'feedback-line ' + (hint ? 'bad' : '')} style={{ marginTop: 4 }}>
+        {hint ?? (state === 'on' ? 'Ouvindo…' : state === 'denied' ? 'Microfone bloqueado: use os botões acima.' : 'Ligando o microfone…')}
       </div>
-      <div className="row" style={{ justifyContent: 'center', gap: 6 }}>
-        <button className="btn sm" onClick={() => void strumChord(activity.chord)}>
-          <Icon name="play" size={14} /> Ouvir o acorde
+      <div className="row" style={{ gap: 6, marginTop: 6 }}>
+        <button className="btn sm" onClick={() => void playNoteNow(expected[cur]!)}>
+          <Icon name="ear" size={14} /> Como deve soar
         </button>
-        <button className="btn sm" onClick={() => void arpeggiateChord(activity.chord)}>
-          <Icon name="ear" size={14} /> Corda por corda
+        <button className="btn sm ghost" onClick={() => setK((v) => v + 1)}>
+          Pular corda
         </button>
       </div>
-      {!checking ? (
-        <div className="card flat">
-          <b>Monte o acorde e confira</b>
-          <p className="small muted" style={{ margin: '4px 0 8px' }}>
-            Toque as cordas uma de cada vez, da mais grossa para a mais fina. O app ouve cada uma e avisa se alguma ficou abafada ou na casa errada.
-          </p>
-          <div className="row" style={{ gap: 6 }}>
-            <button
-              className="btn primary sm"
-              onClick={async () => {
-                await resumeAudio();
-                setChecking(true);
-              }}
-            >
-              <Icon name="mic" size={14} /> Conferir pelo microfone
-            </button>
-            <button className="btn sm ghost" onClick={() => onComplete(1)}>
-              Soou limpo
-            </button>
-            <button className="btn sm ghost" onClick={() => onComplete(0.5)}>
-              Ainda não
-            </button>
-          </div>
-        </div>
-      ) : done ? (
-        <div className="feedback-line ok">Todas as cordas soaram certas! ✓</div>
-      ) : (
-        <div className="card flat" aria-live="polite">
-          <b>
-            Toque a {stringNumber(cur)}ª corda ({shape.frets[cur] === 0 ? 'solta' : `casa ${shape.frets[cur]}, dedo ${shape.fingers[cur]}`})
-          </b>
-          <div className={'feedback-line ' + (hint ? 'bad' : '')} style={{ marginTop: 4 }}>
-            {hint ?? (state === 'on' ? 'Ouvindo…' : state === 'denied' ? 'Microfone bloqueado: use os botões acima.' : 'Ligando o microfone…')}
-          </div>
-          <div className="row" style={{ gap: 6, marginTop: 6 }}>
-            <button className="btn sm" onClick={() => void playNoteNow(expected[cur]!)}>
-              <Icon name="ear" size={14} /> Como deve soar
-            </button>
-            <button className="btn sm ghost" onClick={() => setK((v) => v + 1)}>
-              Pular corda
-            </button>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
@@ -289,7 +402,9 @@ export function ChangesAct({ activity, onComplete }: GActProps<Extract<GActivity
   const p = useStore(progress);
   const prevBest = p.changes?.[changeKey(a, b)]?.best ?? 0;
   const [phase, setPhase] = useState<'ready' | 'run' | 'done'>('ready');
+  const [byMic, setByMic] = useState(false);
   const [count, setCount] = useState(0);
+  const [wrong, setWrong] = useState<string | null>(null);
   const [left, setLeft] = useState(seconds);
   const [result, setResult] = useState<{ count: number; prev: number } | null>(null);
   const countRef = useRef(0);
@@ -329,6 +444,16 @@ export function ChangesAct({ activity, onComplete }: GActProps<Extract<GActivity
   const sb = chordShape(b)!;
   const anchors = sa.fingers.filter((f, i) => f !== null && sb.fingers[i] === f && sa.frets[i] === sb.frets[i]) as number[];
   const target = count % 2 === 0 ? b : a;
+  const { state: micState, level, listening } = useChordCheck(phase === 'run' && byMic, target, {
+    continuous: true,
+    onCheck: (c) => {
+      if (c.ok) {
+        setWrong(null);
+        setCount((n) => n + 1);
+      } else if (c.confident && c.heard === (target === a ? b : a)) setWrong(`Ainda ${c.heard}: troque para ${target}.`);
+      else setWrong(`Não soou como ${target}.`);
+    },
+  });
   return (
     <div className="stack">
       <h2 style={{ margin: 0 }}>
@@ -344,22 +469,62 @@ export function ChangesAct({ activity, onComplete }: GActProps<Extract<GActivity
       {phase === 'ready' && (
         <div className="card flat">
           <p className="small" style={{ marginTop: 0 }}>
-            Durante {seconds} segundos, troque entre os dois acordes e toque cada um uma vez (uma batida). A cada troca, toque no botão grande (ou na barra de
-            espaço). Só conte trocas em que o acorde soou limpo.
+            Durante {seconds} segundos, troque entre os dois acordes e toque cada um uma vez (uma batida). O app conta pelo microfone cada troca em que o
+            acorde novo soou. Sem microfone, conte você: toque no botão grande (ou na barra de espaço) só quando o acorde soar limpo.
           </p>
           {prevBest > 0 && <p className="small muted">Seu recorde neste par: {prevBest} trocas.</p>}
-          <button className="btn primary lg block" onClick={() => setPhase('run')}>
-            <Icon name="play" /> Começar
+          <button
+            className="btn primary lg block"
+            onClick={async () => {
+              await resumeAudio();
+              setByMic(true);
+              setPhase('run');
+            }}
+          >
+            <Icon name="mic" /> Começar (o app conta)
+          </button>
+          <button
+            className="btn ghost block"
+            style={{ marginTop: 6 }}
+            onClick={() => {
+              setByMic(false);
+              setPhase('run');
+            }}
+          >
+            Começar contando eu mesmo
           </button>
         </div>
       )}
       {phase === 'run' && (
         <div className="stack" style={{ alignItems: 'center' }}>
           <div className="changes-timer">{left}s</div>
-          <button className="btn primary changes-tap" onClick={() => setCount((c) => c + 1)}>
-            Troquei! <b>{count}</b>
-          </button>
-          <span className="small muted">Agora: {target}</span>
+          {byMic ? (
+            <>
+              <div className="changes-now" aria-live="polite">
+                <span className="small muted">Agora</span>
+                <b>{target}</b>
+                <span className="changes-count">
+                  {count} {count === 1 ? 'troca' : 'trocas'}
+                </span>
+              </div>
+              <MicLevel level={level} on={micState === 'on'} listening={listening} />
+              <span className={'small ' + (wrong ? 'bad-text' : 'muted')}>
+                {micState === 'denied' || micState === 'unsupported' || micState === 'error'
+                  ? 'Sem microfone: conte no botão abaixo.'
+                  : (wrong ?? 'Troque e dê uma batida.')}
+              </span>
+              <button className="btn sm ghost" onClick={() => setCount((c) => c + 1)}>
+                +1 (se o app não ouvir)
+              </button>
+            </>
+          ) : (
+            <>
+              <button className="btn primary changes-tap" onClick={() => setCount((c) => c + 1)}>
+                Troquei! <b>{count}</b>
+              </button>
+              <span className="small muted">Agora: {target}</span>
+            </>
+          )}
         </div>
       )}
       {phase === 'done' && result && (
@@ -381,6 +546,7 @@ export function ChangesAct({ activity, onComplete }: GActProps<Extract<GActivity
               setCount(0);
               setLeft(seconds);
               setResult(null);
+              setWrong(null);
               setPhase('ready');
             }}
           >

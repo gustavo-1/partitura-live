@@ -3423,6 +3423,74 @@ a.chip-btn {
   font-size: 20px;
 }
 
+.changes-now {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.changes-now b {
+  font-size: 44px;
+  line-height: 1.1;
+}
+.changes-count {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.bad-text {
+  color: var(--bad);
+  font-weight: 650;
+}
+
+/* microfone ouvindo */
+.mic-level {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+}
+.mic-level.on {
+  color: var(--ok);
+}
+.mic-level-bar {
+  width: 56px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.mic-level-bar span {
+  display: block;
+  height: 100%;
+  background: currentColor;
+  transition: width 80ms linear;
+}
+.mic-level.listening .mic-level-bar {
+  border-color: var(--ok);
+}
+
+/* música acorde a acorde (modo Espera) */
+.chordwait {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.chordwait-now {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+.chordwait-next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.75;
+}
+
 /* compassos de um exercício */
 .bar-dots {
   display: flex;

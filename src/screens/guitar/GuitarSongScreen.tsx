@@ -22,8 +22,9 @@ import { useStore } from '../../lib/store';
 import { settings } from '../../state/settings';
 
 const TabView = lazy(() => import('../../components/guitar/TabView'));
+const ChordWait = lazy(() => import('../../components/guitar/ChordWait').then((m) => ({ default: m.ChordWait })));
 
-type Mode = GuitarMode | 'wait';
+type Mode = GuitarMode | 'wait' | 'chords';
 
 export default function GuitarSongScreen({ id, query }: { id: string; query?: URLSearchParams }) {
   const song = guitarSong(id);
@@ -58,7 +59,7 @@ export function SongPanel({
     [song],
   );
   useSyncExternalStore(engine.subscribe, engine.getVersion);
-  const [finished, setFinished] = useState<null | 'listen' | 'along' | 'wait'>(null);
+  const [finished, setFinished] = useState<null | 'listen' | 'along' | 'wait' | 'chords'>(null);
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
 
@@ -87,7 +88,7 @@ export function SongPanel({
     setModeState(m);
     setFinished(null);
     engine.stop();
-    if (m !== 'wait') engine.setOptions({ mode: m, metronome: m === 'along' });
+    if (m === 'listen' || m === 'along') engine.setOptions({ mode: m, metronome: m === 'along' });
   };
 
   const pos = engine.position();
@@ -137,7 +138,8 @@ export function SongPanel({
         options={[
           { value: 'listen', label: '👂 Ouvir' },
           { value: 'along', label: '🎸 Tocar junto' },
-          ...(hasTab ? [{ value: 'wait' as Mode, label: '🎯 Nota a nota' }] : []),
+          { value: 'chords', label: '🎯 Acorde a acorde' },
+          ...(hasTab ? [{ value: 'wait' as Mode, label: '🎵 Nota a nota' }] : []),
         ]}
       />
       <p className="tiny muted" style={{ margin: '6px 0 12px' }}>
@@ -145,10 +147,16 @@ export function SongPanel({
           ? 'Ouça e acompanhe com os olhos: o acorde atual e a batida acendem no tempo. Ouvir antes de tocar ajuda a aprender.'
           : mode === 'along'
             ? 'Você toca, o app marca o tempo (e toca baixinho junto). Comece devagar: diminua o bpm até conseguir trocar sem parar.'
-            : 'O app espera você tocar cada nota da tablatura (pelo microfone) antes de seguir.'}
+            : mode === 'chords'
+              ? 'Sem pressa: o app mostra o acorde da vez e só segue quando ouvir você tocá-lo (pelo microfone). Bom para firmar as formas antes de tocar no tempo.'
+              : 'O app espera você tocar cada nota da tablatura (pelo microfone) antes de seguir.'}
       </p>
 
-      {mode === 'wait' ? (
+      {mode === 'chords' ? (
+        <Suspense fallback={<div className="card flat">Carregando…</div>}>
+          <ChordWait song={song} onDone={(acc) => onFinishRef.current?.('chords', acc)} />
+        </Suspense>
+      ) : mode === 'wait' ? (
         <TabWait
           song={song}
           onDone={() => {
@@ -259,7 +267,7 @@ function Finish({
   onRated,
 }: {
   song: GuitarSong;
-  mode: 'listen' | 'along' | 'wait';
+  mode: 'listen' | 'along' | 'wait' | 'chords';
   tempo: number;
   onAgain: () => void;
   onRated?: (acc: number) => void;
