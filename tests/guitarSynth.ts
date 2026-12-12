@@ -166,3 +166,25 @@ export function renderStrums(events: StrumEvent[], seconds: number): Float32Arra
   });
   return out;
 }
+
+/** Dedilhado: cada evento toca uma corda só (índice 0 = 6ª corda) do acorde; a corda anterior para quando é tocada de novo. */
+export function renderPlucks(events: { t: number; chord: string; string: number; gain?: number }[], seconds: number): Float32Array {
+  const out = new Float32Array(Math.round(SR * seconds));
+  const hits = events
+    .map((ev) => {
+      const m = shapeNotes(chordShape(ev.chord)!)[ev.string];
+      if (m === null) throw new Error(`corda ${ev.string} não soa em ${ev.chord}`);
+      return { s: ev.string, at: ev.t, midi: m, gain: ev.gain ?? 0.35 };
+    })
+    .sort((a, b) => a.at - b.at);
+  hits.forEach((h, n) => {
+    const next = hits.slice(n + 1).find((o) => o.s === h.s);
+    const len = next ? next.at - h.at : seconds - h.at;
+    const s = note(h.midi, Math.min(len + 0.01, 3));
+    const start = Math.round(h.at * SR);
+    const end = Math.min(s.length, Math.round(len * SR));
+    const fade = Math.round(0.004 * SR);
+    for (let i = 0; i < end && start + i < out.length; i++) out[start + i] += s[i] * h.gain * (i > end - fade ? (end - i) / fade : 1);
+  });
+  return out;
+}

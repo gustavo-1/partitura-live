@@ -1,8 +1,9 @@
 import { parseSong, type GuitarSong, type GuitarSongSpec } from './song';
 
 /**
- * Músicas de violão do app — todas em domínio público no Brasil e nos EUA (autor falecido há mais
- * de 70 anos, ou folclore), com arranjos próprios. Ver docs/plano-violao.md.
+ * Músicas de violão do app — todas em domínio público (autor falecido há mais de 70 anos, ou
+ * folclore), com arranjos próprios. Ver docs/plano-violao.md. A letra em português de Noite Feliz
+ * (Frei Pedro Sinzig, morto em 1952) está em domínio público no Brasil desde 2023.
  * Para músicas com direitos autorais: importar a cifra (fica na conta da pessoa) ou tocar junto
  * com a gravação original.
  */
@@ -216,6 +217,228 @@ const SPECS: GuitarSongSpec[] = [
         lines: [
           'I |[G]looked over Jordan, and |[C]what did I [G]see, |comin\' for to |[D7]carry me home?',
           'A |[G]band of angels |[C]comin\' after [G]me, |comin\' for to [D7]carry me |[G]home.',
+        ],
+      },
+    ],
+  },
+  // ---------- fase 2: unidades 4–6 ----------
+  {
+    id: 'g-estudo-quatro',
+    title: 'Estudo: I–V–vi–IV',
+    composer: 'Estudo do app',
+    description: 'Sol, Ré, Mi menor e Dó em laço: a progressão mais tocada do pop, sem letra, para treinar a batida.',
+    level: 2,
+    tempo: 76,
+    time: '4/4',
+    key: 'G',
+    pattern: 'pop',
+    patterns: ['pop', 't4', 'colcheias', 'abafado'],
+    collection: 'estudo',
+    tags: ['4 acordes', 'estudo'],
+    sections: [{ lines: ['|[G] |[D] |[Em] |[C]', '|[G] |[D] |[Em] |[C]', '|[G] |[D] |[Em] |[C]', '|[G] |[D] |[C] |[G]'] }],
+  },
+  {
+    id: 'g-saints',
+    title: 'When the Saints Go Marching In',
+    composer: 'Spiritual afro-americano (tradicional)',
+    description: 'O clássico de Nova Orleans com Sol, Sol com sétima, Dó e Ré com sétima. Ótima para colcheias.',
+    level: 2,
+    tempo: 100,
+    time: '4/4',
+    key: 'G',
+    pattern: 'colcheias',
+    patterns: ['colcheias', 't4', 'pop'],
+    collection: 'mundo',
+    lang: 'en',
+    tags: ['colcheias', 'famosa'],
+    sections: [
+      {
+        lines: [
+          'Oh, when the |[G]saints |go marching |in, |oh, when the',
+          '|saints |go marching |[D7]in, |oh, Lord, I',
+          '|[G]want |[G7]to be in that |[C]number, |when the',
+          '|[G]saints go |[D7]marching |[G]in. |',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g-red-river',
+    title: 'Red River Valley',
+    composer: 'Canção de caubói (tradicional, séc. XIX)',
+    description: 'Sol, Ré com sétima e Dó, com acordes longos: bom para firmar a batida do pop ou a abafada.',
+    level: 2,
+    tempo: 88,
+    time: '4/4',
+    key: 'G',
+    pattern: 'pop',
+    patterns: ['pop', 'colcheias', 'abafado', 'baixo-alternado'],
+    collection: 'mundo',
+    lang: 'en',
+    tags: ['folk', 'acordes longos'],
+    sections: [
+      {
+        name: 'Verso',
+        lines: [
+          'From this |[G]valley they |say you are |going, we |will',
+          '|miss your bright |eyes and sweet |[D7]smile, for they |say you are',
+          '|taking the |[G]sunshine that |has |[C]brightened our',
+          '|[D7]pathway a- |[G]while. | |',
+        ],
+      },
+      {
+        name: 'Refrão',
+        lines: [
+          'Come and |[G]sit by my |side if you |love me, do |not',
+          '|hasten to |bid me a- |[D7]dieu, but re- |[G]member the',
+          '|Red River |[C]Valley and the |[D7]cowboy who |loved you so',
+          '|[G]true. | | |',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g-marcha-soldado',
+    title: 'Marcha Soldado',
+    composer: 'Tradicional (cantiga de roda)',
+    description: 'A marchinha das brincadeiras de criança: Ré e Lá com sétima, “tum, tum-tchá”.',
+    level: 2,
+    tempo: 100,
+    time: '2/4',
+    key: 'D',
+    pattern: 'marchinha',
+    patterns: ['marchinha', 't2'],
+    collection: 'brasil',
+    lang: 'pt',
+    tags: ['marchinha', 'roda'],
+    sections: [
+      {
+        lines: [
+          '|[D]Marcha sol- |dado, ca- |beça de pa- |[A7]pel; se não mar-',
+          '|char di- |reito, vai |preso pro quar- |[D]tel.',
+          '|[D]O quartel pe- |gou fogo, a po- |lícia deu si- |[A7]nal: a-',
+          '|code, acode, a- |code a ban- |deira nacio- |[D]nal.',
+        ],
+      },
+    ],
+  },
+  {
+    // letra em português de Frei Pedro Sinzig (1876–1952): domínio público no Brasil desde 2023
+    id: 'g-noite-feliz',
+    title: 'Noite Feliz',
+    composer: 'Franz X. Gruber (música, 1818) · letra em português de Frei Pedro Sinzig',
+    description: 'A canção de Natal mais cantada do mundo, em valsa: Sol, Ré com sétima e Dó.',
+    level: 2,
+    tempo: 90,
+    time: '3/4',
+    key: 'G',
+    pattern: 'valsa',
+    patterns: ['valsa', 't3', 'arpejo-3'],
+    collection: 'brasil',
+    lang: 'pt',
+    tags: ['3/4', 'valsa', 'natal'],
+    sections: [
+      {
+        lines: [
+          '|[G]Noite fe- |liz! |Noite fe- |liz!',
+          '|[D7]Ó Se- |nhor, |[G]Deus de a- |mor,',
+          '|[C]Pobrezi- |nho nasceu |[G]em Be- |lém.',
+          '|[C]Eis na la- |pa Jesus, |[G]nosso |bem!',
+          '|[D7]Dorme em |paz, ó Je- |[G]sus! |',
+          '|[G]Dorme em |[D7]paz, ó Je- |[G]sus! |',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g-cravo-rosa',
+    title: 'O Cravo e a Rosa',
+    composer: 'Tradicional (cantiga de roda)',
+    description: 'Sol e Ré com sétima na toada: polegar no baixo no 1 e no 3, batida no 2 e no 4.',
+    level: 2,
+    tempo: 80,
+    time: '4/4',
+    key: 'G',
+    pattern: 'toada',
+    patterns: ['toada', 't4', 'pop'],
+    collection: 'brasil',
+    lang: 'pt',
+    tags: ['toada', 'roda'],
+    sections: [
+      {
+        lines: [
+          '|[G]O cravo bri- |gou com a [D7]rosa, de- |baixo de uma |sa-[G]cada.',
+          '|[G]O cravo sa- |iu fe-[D7]rido e a |rosa despeda- |[G]çada.',
+          '|[G]O cravo fi- |cou do-[D7]ente, a |rosa foi visi- |[G]tar.',
+          '|[G]O cravo te- |ve um des-[D7]maio e a |rosa pôs-se a cho- |[G]rar.',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g-greensleeves',
+    title: 'Greensleeves',
+    composer: 'Tradicional inglesa (séc. XVI)',
+    description: 'Lá menor, Sol, Mi e Dó em 3/4: o primeiro dedilhado de uma música inteira.',
+    level: 3,
+    tempo: 80,
+    time: '3/4',
+    key: 'Am',
+    pattern: 'arpejo-3',
+    patterns: ['arpejo-3', 't3', 'valsa'],
+    collection: 'mundo',
+    lang: 'en',
+    tags: ['3/4', 'dedilhado', 'famosa'],
+    sections: [
+      {
+        name: 'Verso',
+        lines: [
+          'A- |[Am]las, my |[G]love, you |[Am]do me |[E]wrong to',
+          '|[Am]cast me |[G]off dis- |[Am]court- [E@3]eous- |[Am]ly. For',
+          '|[Am]I have |[G]loved you |[Am]well and |[E]long, de-',
+          '|[Am]lighting |[G]in your |[E]compa- |[Am]ny.',
+        ],
+      },
+      {
+        name: 'Refrão',
+        lines: [
+          '|[C]Greensleeves was |[G]all my |[Am]joy, |[E]and',
+          '|[C]Greensleeves was |[G]my de- |[Am]light, [E@3] |[Am]',
+          '|[C]Greensleeves was my |[G]heart of |[Am]gold, |[E]and',
+          '|[C]who but my |[G]lady |[Am]Green- [E@3] |[Am]sleeves?',
+        ],
+      },
+    ],
+  },
+  {
+    id: 'g-scarborough',
+    title: 'Scarborough Fair',
+    composer: 'Balada tradicional inglesa',
+    description: 'Lá menor, Sol, Dó e Ré em dedilhado de 3 tempos: o Ré maior dá a cor antiga da melodia.',
+    level: 3,
+    tempo: 84,
+    time: '3/4',
+    key: 'Am',
+    pattern: 'arpejo-3',
+    patterns: ['arpejo-3', 't3', 'valsa'],
+    collection: 'mundo',
+    lang: 'en',
+    tags: ['3/4', 'dedilhado'],
+    sections: [
+      {
+        lines: [
+          'Are you |[Am]going to |[G]Scarborough |[Am]Fair? |',
+          '|[C]Parsley, |[Am]sage, rose- |[D]mary and |[Am]thyme. Re-',
+          '|[Am]member |[C]me to one |[G]who lives |[Am]there, she',
+          '|[G]once was a |[Am]true love of |[G]mine. |[Am]',
+        ],
+      },
+      {
+        lines: [
+          'Tell her to |[Am]make me a |[G]cambric |[Am]shirt, |',
+          '|[C]Parsley, |[Am]sage, rose- |[D]mary and |[Am]thyme, with-',
+          '|[Am]out no |[C]seams nor |[G]needle- |[Am]work, then',
+          "|[G]she'll be a |[Am]true love of |[G]mine. |[Am]",
         ],
       },
     ],

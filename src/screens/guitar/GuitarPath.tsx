@@ -94,7 +94,7 @@ export function GuitarPath() {
           </section>
         );
       })}
-      <div className="card flat small muted">Próximas unidades: batida do pop, ritmos brasileiros, dedilhado, tablatura com notas no braço, samba, baião, pestana e bossa.</div>
+      <div className="card flat small muted">Próximas unidades: notas no braço e melodias na tablatura, samba e baião, pestana e bossa nova.</div>
     </div>
   );
 }

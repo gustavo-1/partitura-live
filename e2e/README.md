@@ -13,6 +13,11 @@ node e2e/cloud-songs.mjs   # visitante importa partitura, cria conta, música ch
 node e2e/import-midi.mjs   # MIDI com vários instrumentos: escolha de trilhas, fidelidade, original × convertida, refazer, bpm digitado
 node e2e/note-map.mjs      # notas-guia: mapa pauta ↔ teclado, treino em etapas, explicação ao errar, domínio, pergunta inversa
 node e2e/guitar.mjs        # violão: seletor, missões, música com batida e cifra, tocar junto, lição, dicionário, afinador (microfone simulado), minuto de trocas
+node e2e/guitar-mic.mjs    # violão pelo microfone: "Acorde a acorde", conferir o acorde na lição, trocas contadas, gravar no "Tocar junto" e autoavaliação
+node e2e/guitar-strum.mjs  # batida no tempo: medida do atraso, no tempo / adiantado, batidas para cima faltando e batidas "no ar"
+node e2e/guitar-review.mjs # revisão espaçada do violão: acorde de memória aprovado e reprovado pelo microfone, caixas de Leitner, "Tudo em dia"
 ```
 
-Os scripts criam contas com e-mails novos a cada execução. `e2e/chat.mjs`, `e2e/import-midi.mjs`, `e2e/note-map.mjs` e `e2e/guitar.mjs` terminam com código 1 se alguma verificação falhar; defina `SHOTS=pasta` para salvar capturas de tela.
+Os scripts de violão não precisam dos emuladores (usam o app como visitante), mas `guitar-mic.mjs`, `guitar-strum.mjs` e `guitar-review.mjs` precisam do **ffmpeg**: o microfone simulado toca um Sol maior montado com as próprias amostras de nylon do app (`e2e/guitarAudio.mjs`). Em `guitar-strum.mjs`, cada clique do metrônomo vira uma batida no "microfone", e a batida nova corta a anterior, como numa corda de verdade.
+
+Os scripts criam contas com e-mails novos a cada execução. `e2e/chat.mjs`, `e2e/import-midi.mjs`, `e2e/note-map.mjs` e os de violão terminam com código 1 se alguma verificação falhar; defina `SHOTS=pasta` para salvar capturas de tela.

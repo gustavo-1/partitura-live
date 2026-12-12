@@ -7,6 +7,7 @@ import { patternFor, type GuitarSong } from '../../guitar/song';
 import { strumChord, playNoteNow } from '../../guitar/play';
 import { chordLongName } from '../../guitar/chords';
 import { usePitch } from '../../guitar/usePitch';
+import { recordingExt, useRecorder, type Recording } from '../../guitar/useRecorder';
 import { preloadGuitar } from '../../audio/guitar';
 import { resumeAudio } from '../../audio/context';
 import { ChordDiagram } from '../../components/guitar/ChordDiagram';
@@ -62,6 +63,10 @@ export function SongPanel({
   const [finished, setFinished] = useState<null | 'listen' | 'along' | 'wait' | 'chords'>(null);
   const onFinishRef = useRef(onFinish);
   onFinishRef.current = onFinish;
+  const recorder = useRecorder();
+  const [recOn, setRecOn] = useState(false);
+  const stopRecRef = useRef(recorder.stop);
+  stopRecRef.current = recorder.stop;
 
   useEffect(() => {
     void preloadGuitar();
@@ -75,6 +80,7 @@ export function SongPanel({
     };
     raf = requestAnimationFrame(loop);
     engine.onEnd = () => {
+      stopRecRef.current();
       setFinished(engine.opts.mode);
       if (engine.opts.mode === 'listen') onFinishRef.current?.('listen', 1);
     };
@@ -88,6 +94,7 @@ export function SongPanel({
     setModeState(m);
     setFinished(null);
     engine.stop();
+    recorder.stop();
     if (m === 'listen' || m === 'along') engine.setOptions({ mode: m, metronome: m === 'along' });
   };
 
@@ -100,7 +107,16 @@ export function SongPanel({
     await resumeAudio();
     setFinished(null);
     if (playing) engine.pause();
-    else engine.start();
+    else {
+      // a gravação começa com a música (e segue nas pausas) até ela acabar ou voltar ao início
+      // (se ela foi cancelada enquanto o navegador pedia a permissão, a música também não começa)
+      if (mode === 'along' && recOn && recorder.state !== 'rec' && (await recorder.start()) === null) return;
+      engine.start();
+    }
+  };
+  const restart = () => {
+    engine.stop();
+    recorder.stop();
   };
 
   return (
@@ -151,6 +167,31 @@ export function SongPanel({
               ? 'Sem pressa: o app mostra o acorde da vez e só segue quando ouvir você tocá-lo (pelo microfone). Bom para firmar as formas antes de tocar no tempo.'
               : 'O app espera você tocar cada nota da tablatura (pelo microfone) antes de seguir.'}
       </p>
+      {mode === 'along' && recorder.state !== 'unsupported' && (
+        <div className="rec-row">
+          <button
+            className={'chip-btn' + (recOn ? ' on' : '') + (recorder.state === 'rec' ? ' rec' : '')}
+            aria-pressed={recOn}
+            onClick={() => {
+              if (recOn) recorder.stop();
+              setRecOn(!recOn);
+            }}
+          >
+            🎙️ Gravar enquanto toco
+          </button>
+          {recOn && (
+            <span className={'tiny ' + (recorder.state === 'rec' ? 'rec-text' : 'muted')} aria-live="polite">
+              {recorder.state === 'rec'
+                ? '● Gravando até o fim da música (ou até voltar ao início).'
+                : recorder.state === 'denied'
+                  ? 'Microfone bloqueado: não deu para gravar.'
+                  : recorder.state === 'error'
+                    ? 'Não deu para gravar neste aparelho.'
+                    : 'A gravação começa junto com a música. Com fones de ouvido, fica só o seu violão.'}
+            </span>
+          )}
+        </div>
+      )}
 
       {mode === 'chords' ? (
         <Suspense fallback={<div className="card flat">Carregando…</div>}>
@@ -221,11 +262,21 @@ export function SongPanel({
             onChord={(c) => void strumChord(c)}
           />
 
+          {recorder.recording && (mode === 'along' || mode === 'listen') && (
+            <TakeCard
+              song={song}
+              take={recorder.recording}
+              onDiscard={recorder.clear}
+              onModel={mode === 'along' ? () => setMode('listen') : undefined}
+            />
+          )}
+
           {finished && (
             <Finish
               song={song}
               mode={finished}
               tempo={engine.opts.tempo}
+              recorded={!!recorder.recording}
               onAgain={() => void toggle()}
               onRated={(acc) => onFinishRef.current?.(finished, acc)}
             />
@@ -235,7 +286,7 @@ export function SongPanel({
             <button className="btn primary" onClick={() => void toggle()} aria-label={playing ? 'Pausar' : 'Tocar'}>
               <Icon name={playing ? 'pause' : 'play'} /> {playing ? 'Pausar' : engine.status === 'paused' ? 'Continuar' : 'Começar'}
             </button>
-            <button className="btn icon" onClick={() => engine.stop()} aria-label="Voltar ao início">
+            <button className="btn icon" onClick={restart} aria-label="Voltar ao início">
               <Icon name="restart" />
             </button>
             <BpmInput
@@ -259,20 +310,68 @@ export function SongPanel({
   );
 }
 
+/** O que conferir ao ouvir a própria gravação (ou ao lembrar de como foi). */
+const CHECKS = [
+  'Os acordes soaram limpos (sem corda abafada ou trastejando)',
+  'As trocas caíram no tempo, sem parar a batida',
+  'A mão direita não parou do começo ao fim',
+  'Fui até o fim sem me perder',
+];
+
+/** A gravação de agora: ouvir, baixar ou apagar. Fica só no aparelho. */
+function TakeCard({ song, take, onDiscard, onModel }: { song: GuitarSong; take: Recording; onDiscard: () => void; onModel?: () => void }) {
+  const secs = Math.round(take.seconds);
+  return (
+    <div className="card flat take-card" style={{ marginTop: 12 }}>
+      <div className="row between">
+        <b>🎙️ Sua gravação</b>
+        <span className="tiny muted">
+          {Math.floor(secs / 60)}:{String(secs % 60).padStart(2, '0')}
+        </span>
+      </div>
+      <audio controls src={take.url} preload="metadata" />
+      <p className="tiny muted" style={{ margin: 0 }}>
+        Ouvir a si mesmo mostra o que passa despercebido enquanto se toca. Compare com o modo “Ouvir”: os acordes soam parecidos? A batida está
+        firme? A gravação fica só neste aparelho e some ao sair da página.
+      </p>
+      <div className="row" style={{ gap: 6, flexWrap: 'wrap' }}>
+        {onModel && (
+          <button className="btn sm" onClick={onModel}>
+            👂 Ouvir o modelo
+          </button>
+        )}
+        <a className="btn sm ghost" href={take.url} download={`${song.id}.${recordingExt(take.mime)}`}>
+          Baixar
+        </a>
+        <button className="btn sm ghost" onClick={onDiscard}>
+          Apagar
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Finish({
   song,
   mode,
   tempo,
+  recorded,
   onAgain,
   onRated,
 }: {
   song: GuitarSong;
   mode: 'listen' | 'along' | 'wait' | 'chords';
   tempo: number;
+  recorded?: boolean;
   onAgain: () => void;
   onRated?: (acc: number) => void;
 }) {
   const [rated, setRated] = useState(false);
+  const [checked, setChecked] = useState<boolean[]>(CHECKS.map(() => false));
+  const n = checked.filter(Boolean).length;
+  const touched = checked.some(Boolean);
+  // sugestão a partir do que foi marcado: tudo = consegui; metade ou mais = quase
+  const suggest = !touched ? null : n === CHECKS.length ? 1 : n >= 2 ? 0.7 : 0.4;
   const pct = Math.round((tempo / song.spec.tempo) * 100);
   const rate = (acc: number) => {
     recordSong(song.id, null, acc, pct, true, song.title, { listen: mode === 'listen' });
@@ -300,19 +399,36 @@ function Finish({
         <>
           <b>Como foi? (a {pct}% do andamento)</b>
           <p className="small muted" style={{ margin: 0 }}>
-            Compare com o que ouviu no modo “Ouvir”: os acordes soaram limpos e as trocas caíram no tempo?
+            {recorded && mode === 'along' ? 'Ouça a sua gravação acima e marque o que deu certo:' : 'Marque o que deu certo:'}
           </p>
+          <div className="self-checks">
+            {CHECKS.map((c, i) => (
+              <label key={i} className="self-check">
+                <input type="checkbox" checked={checked[i]} onChange={() => setChecked((v) => v.map((x, k) => (k === i ? !x : x)))} />
+                <span className="small">{c}</span>
+              </label>
+            ))}
+          </div>
           <div className="row" style={{ gap: 6 }}>
-            <button className="btn sm" onClick={() => rate(1)}>
+            <button className={'btn sm' + (suggest === 1 ? ' primary' : '')} onClick={() => rate(1)}>
               😃 Consegui
             </button>
-            <button className="btn sm" onClick={() => rate(0.7)}>
+            <button className={'btn sm' + (suggest === 0.7 ? ' primary' : '')} onClick={() => rate(0.7)}>
               😐 Quase
             </button>
-            <button className="btn sm" onClick={() => rate(0.4)}>
+            <button className={'btn sm' + (suggest === 0.4 ? ' primary' : '')} onClick={() => rate(0.4)}>
               😕 Difícil
             </button>
           </div>
+          {touched && n < CHECKS.length && (
+            <p className="tiny muted" style={{ margin: 0 }}>
+              {!checked[1] || !checked[2]
+                ? 'Trocas e batida: diminua o bpm até a mão direita não parar, e treine a troca mais difícil no minuto de trocas.'
+                : !checked[0]
+                  ? 'Acordes sujos: confira o acorde corda por corda (“Acorde a acorde” ou no dicionário de acordes).'
+                  : 'Toque em trechos: clique num compasso da cifra para começar dali.'}
+            </p>
+          )}
         </>
       )}
       <button className="btn sm ghost" onClick={onAgain}>

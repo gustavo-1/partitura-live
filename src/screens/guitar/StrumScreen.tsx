@@ -9,7 +9,7 @@ import { progress } from '../../state/progress';
 import { getPattern } from '../../guitar/strum';
 
 /** Batidas do treino (as de dedilhado ficam para o treino de dedilhado). */
-const IDS = ['t4', 't3', 'colcheias', 'pop', 'marchinha', 'valsa', 'toada', 'baixo-alternado'];
+const IDS = ['t4', 't3', 'colcheias', 'pop', 'abafado', 'marchinha', 'valsa', 'toada', 'baixo-alternado', 'arpejo', 'arpejo-3'];
 
 export default function StrumScreen() {
   usePracticeTime();

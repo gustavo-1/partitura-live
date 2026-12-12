@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { CHORDS, chordLongName, chordPitchClasses, chordShape, parseChord, shapeNotes, transposeChord } from '../src/guitar/chords';
 import { countLabels, getPattern, parsePattern, PATTERNS } from '../src/guitar/strum';
 import { buildStrokes, chordAt, parseSong, parseTab, patternFor } from '../src/guitar/song';
-import { guitarSongs } from '../src/guitar/songs';
+import { guitarSong, guitarSongs } from '../src/guitar/songs';
+import { allGuitarLessons } from '../src/guitar/curriculum';
 
 const pc = (m: number) => m % 12;
 
@@ -146,5 +147,38 @@ describe('linha do tempo da batida', () => {
     // compasso de Dó: baixo na 5ª corda
     const c = ev.find((e) => e.chord === 'C' && e.stroke.kind === 'bass')!;
     expect(c.notes[0].midi).toBe(48);
+  });
+});
+
+describe('trilha do violão', () => {
+  it('ids únicos; músicas, batidas e acordes existem; nenhuma lição usa acorde ainda não ensinado', () => {
+    const all = allGuitarLessons();
+    const ids = all.map((x) => x.lesson.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    const taught = new Set<string>();
+    for (const { lesson } of all) {
+      for (const c of lesson.teaches ?? []) taught.add(c);
+      const used: string[] = [];
+      for (const a of lesson.activities) {
+        if (a.type === 'chord') used.push(a.chord);
+        if (a.type === 'changes') used.push(a.a, a.b);
+        if (a.type === 'strum') {
+          expect(getPattern(a.pattern), `${lesson.id}: ${a.pattern}`).toBeTruthy();
+          used.push(...a.chords);
+        }
+        if (a.type === 'info' && a.pattern) expect(getPattern(a.pattern), `${lesson.id}: ${a.pattern}`).toBeTruthy();
+        if (a.type === 'song') {
+          const song = guitarSong(a.songId);
+          expect(song, `${lesson.id}: ${a.songId}`).toBeTruthy();
+          // com tablatura, a pessoa toca a melodia e o app faz os acordes
+          if (!song!.tab.length) used.push(...song!.chords);
+        }
+      }
+      for (const c of used) {
+        expect(CHORDS[c], `${lesson.id}: ${c}`).toBeTruthy();
+        expect(taught.has(c), `${lesson.id} usa ${c} antes de ensinar`).toBe(true);
+      }
+    }
+    expect(all.length).toBeGreaterThanOrEqual(30);
   });
 });

@@ -1,8 +1,8 @@
 /**
  * Violão pelo microfone (visitante): o microfone falso do Chromium toca um Sol maior de verdade
  * (amostras de nylon do app, uma batida a cada 1,6 s). Confere o modo "Acorde a acorde" de uma
- * música (segue no Sol e espera no Dó), o "Conferir o acorde" da lição de Sol e o
- * minuto de trocas contado pelo microfone. Precisa do ffmpeg.
+ * música (segue no Sol e espera no Dó), o "Conferir o acorde" da lição de Sol, o
+ * minuto de trocas contado pelo microfone e a gravação no "Tocar junto". Precisa do ffmpeg.
  */
 import { chromium } from 'playwright';
 import { mkdtempSync, writeFileSync } from 'node:fs';
@@ -82,6 +82,31 @@ await page.waitForSelector('text=Ainda G: troque para C', { timeout: 10000 }).ca
 ok(await page.isVisible('text=Ainda G: troque para C'), 'trocas: avisa que ainda está no Sol');
 ok(await page.isVisible('.changes-count:has-text("1 troca")'), 'trocas: não conta o mesmo acorde de novo');
 await shot('changes');
+
+// ---------- gravar e comparar (Tocar junto) ----------
+await page.goto(BASE + '#/violao/g-marcha-soldado?modo=along&bpm=300');
+await page.click('button:has-text("Gravar enquanto toco")');
+ok(await page.isVisible('text=A gravação começa junto com a música'), 'gravar: avisa que começa junto com a música');
+await page.click('.gsong-bar .btn.primary');
+await page.waitForSelector('.rec-text:has-text("Gravando")', { timeout: 5000 }).catch(() => {});
+ok(await page.isVisible('.rec-text:has-text("Gravando")'), 'gravar: grava enquanto a música toca');
+await page.waitForSelector('.take-card audio', { timeout: 20000 }).catch(() => {});
+ok(await page.isVisible('.take-card audio'), 'gravar: no fim da música, “Sua gravação” para ouvir');
+const size = await page.evaluate(async () => {
+  const a = document.querySelector('.take-card audio');
+  return a ? (await (await fetch(a.src)).blob()).size : 0;
+});
+ok(size > 2000, `gravar: a gravação tem som (${size} bytes)`);
+ok(await page.isVisible('text=Ouça a sua gravação acima'), 'fim: pede para ouvir a gravação e marcar o que deu certo');
+await page.click('.self-check >> nth=0');
+await page.click('.self-check >> nth=3');
+ok(await page.isVisible('.btn.primary:has-text("Quase")'), 'checklist: 2 de 4 marcados sugere “Quase”');
+await page.mouse.move(0, 0);
+await page.waitForTimeout(400);
+ok(await page.isVisible('text=diminua o bpm'), 'checklist: dica para trocas e batida');
+await shot('take');
+await page.click('button:has-text("Ouvir o modelo")');
+ok(await page.isVisible('.take-card audio'), 'comparar: a gravação continua disponível no modo Ouvir');
 
 ok(errors.length === 0, 'sem erros no console' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
 await browser.close();

@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { CHORDS, chordShape, shapeNotes } from '../src/guitar/chords';
 import { ChromaAnalyzer, StringAccumulator, judgeChord, stringEvidence, type Chroma } from '../src/guitar/chordDetect';
 import { OnsetTracker } from '../src/guitar/onset';
-import { clickInto, hasFfmpeg, mix, noise, note, renderStrums, SR, type StrumEvent } from './guitarSynth';
+import { clickInto, hasFfmpeg, mix, noise, note, renderPlucks, renderStrums, SR, type StrumEvent } from './guitarSynth';
 
 const NAMES = Object.keys(CHORDS);
 
@@ -229,4 +229,61 @@ describe.skipIf(!hasFfmpeg)('batidas (ataques)', () => {
     for (let b = 0; b < 16; b++) clickInto(s, 0.5 + b * 2 * e, 6500, 0.5);
     expect(feed(s, new OnsetTracker(SR)).length).toBe(evs.length);
   });
+
+  it('dedilhado (uma corda por vez): acha cada nota perto do tempo esperado', () => {
+    const F: Record<string, number> = { i: 3, m: 4, a: 5 };
+    const cases: [string[], string[], number][] = [
+      [['C', 'Am', 'Fmaj7', 'G'], 'p i m a m i m i'.split(' '), 60],
+      [['Am', 'G', 'Am', 'E'], 'p i m a m i'.split(' '), 90],
+    ];
+    for (const [chords, fingers, bpm] of cases) {
+      const d = 60 / bpm / 2;
+      const evs = chords.flatMap((c, b) => fingers.map((f, k) => ({ t: 0.5 + (b * fingers.length + k) * d, chord: c, string: f === 'p' ? chordShape(c)!.bass : F[f] })));
+      const sig = mix(renderPlucks(evs, 0.5 + evs.length * d + 1.5), noise(Math.round((2 + evs.length * d) * SR), 0.003, 7));
+      const tr = new OnsetTracker(SR);
+      const errs: number[] = [];
+      const done = new Set<number>();
+      feed(sig, tr, (now) =>
+        evs.forEach((ev, i) => {
+          if (!done.has(i) && now >= ev.t + 0.15) {
+            done.add(i);
+            const h = tr.hitNear(ev.t - 0.1, ev.t + 0.1);
+            errs.push(h ? (h.t - ev.t) * 1000 : NaN);
+          }
+        }),
+      );
+      const found = errs.filter((x) => !isNaN(x));
+      expect(found.length / evs.length).toBeGreaterThanOrEqual(0.95);
+      // atraso constante (descontado pela calibração), todas dentro da janela de "no tempo"
+      const mean = found.reduce((a, b) => a + b, 0) / found.length;
+      expect(found.every((x) => Math.abs(x - mean) < 50)).toBe(true);
+    }
+  });
+
+  it('batida só nos tempos: nenhum ataque falso nos contratempos vazios (o acorde soando não engana)', () => {
+    const bpm = 70;
+    const d = 60 / bpm / 2;
+    let falses = 0;
+    let found = 0;
+    let n = 0;
+    for (const chord of ['G', 'C', 'D', 'Em', 'Am', 'E', 'A7', 'D7'])
+      for (const shift of [0, 0.0057]) {
+        const evs: StrumEvent[] = Array.from({ length: 8 }, (_, b) => ({ t: 0.5 + shift + b * 2 * d, chord }));
+        const sig = mix(renderStrums(evs, 0.5 + 16 * d + 1), noise(Math.round((1.6 + 16 * d) * SR), 0.003, 3));
+        const tr = new OnsetTracker(SR);
+        const done = new Set<number>();
+        feed(sig, tr, (now) =>
+          evs.forEach((ev, i) => {
+            if (done.has(i) || now < ev.t + d + 0.25) return;
+            done.add(i);
+            n++;
+            if (tr.hitNear(ev.t - 0.13, ev.t + 0.13)) found++;
+            // o "e" depois da batida (onde iria a batida para cima), com a janela larga do treino
+            if (tr.hitNear(ev.t + d - 0.13, ev.t + d + 0.13)) falses++;
+          }),
+        );
+      }
+    expect(found).toBe(n);
+    expect(falses).toBe(0);
+  }, 30000);
 });

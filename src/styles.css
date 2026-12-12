@@ -3633,6 +3633,50 @@ a.chip-btn {
   padding: 4px 0;
 }
 
+/* gravar e comparar (violão) */
+.take-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.take-card audio {
+  width: 100%;
+}
+.rec-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: -4px 0 12px;
+}
+.chip-btn.rec {
+  border-color: var(--bad);
+  color: var(--bad);
+}
+.rec-text {
+  color: var(--bad);
+  font-weight: 700;
+}
+.self-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 6px 0;
+}
+.self-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  cursor: pointer;
+}
+.self-check input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+
 /* compassos de um exercício */
 .bar-dots {
   display: flex;

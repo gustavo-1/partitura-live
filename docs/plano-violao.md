@@ -1,6 +1,6 @@
 # Plano — Partitura Live: Violão
 
-Documento de planejamento (pesquisa + desenho) antes de construir. Nada aqui está implementado ainda.
+Documento de planejamento (pesquisa + desenho). **Estado:** fases 1 e 2 construídas (seção 9); as fases 3 e 4 ainda são plano. Onde a construção se afastou do plano, a seção diz.
 
 Graus de confiança usados: **forte** (meta-análises ou resultados replicados), **moderada** (poucos estudos pequenos ou resultados mistos), **fraca** (estudo único, opinião de especialistas ou dado de indústria), **contestada** (pesquisas recentes discordam).
 
@@ -128,9 +128,11 @@ Cada lição segue: **aquecimento** (recuperar lições antigas) → **ouça e v
 | **1. Primeiros passos** | Partes do violão, postura, dedos × palheta, nomes das cordas (Mi Lá Ré Sol Si Mi), afinar com o afinador. Ler diagrama, TAB e setas. Primeira batida em cordas soltas (↓ nos tempos, mão em movimento). Primeiras notas nas cordas 1–2. | melodia de "Cai, Cai, Balão" na TAB |
 | **2. Primeiros acordes** | Mi menor (2 dedos). Ré e Lá com sétima: a primeira troca. Minuto de trocas. Dor nos dedos: o que é normal. | Ciranda Cirandinha (D–A7); La Cucaracha (D–A7–G, em 3/4) |
 | **3. Sol, Dó e Ré** | Os 3 acordes que tocam centenas de músicas (I–IV–V); valsa com baixo + batida. **Toque junto** com gravações famosas de I–IV–V. | Amazing Grace; Oh! Susanna; Will the Circle Be Unbroken |
-| **4. Batida em movimento constante** | Colcheias ↓↑, a batida do pop, abafado. Progressão I–V–vi–IV (G–D–Em–C) com toque junto. | Swing Low; Peixe Vivo |
-| **5. Ritmos brasileiros I** | Marchinha, toada (polegar + batida), valsa. | Ó Abre Alas; Luar do Sertão; Noite Feliz |
-| **6. Dedilhado** | p-i-m-a, arpejo em 4/4, 3/4 e 6/8; Fmaj7 no lugar do Fá com pestana. | Greensleeves; Scarborough Fair; House of the Rising Sun |
+| **4. Batida em movimento constante** | Colcheias ↓↑, a batida do pop, abafada. Lá menor e Sol com sétima. Progressão I–V–vi–IV (G–D–Em–C). | Estudo I–V–vi–IV; When the Saints Go Marching In; Red River Valley |
+| **5. Ritmos brasileiros I** | Marchinha, valsa, toada (polegar + batida). Mi maior (o mesmo desenho do Lá menor). | Marcha Soldado; Noite Feliz; O Cravo e a Rosa |
+| **6. Dedilhado** | p-i-m-a, arpejo em 4/4 e 3/4; Fmaj7 no lugar do Fá com pestana. | Greensleeves; Scarborough Fair |
+
+**Como ficou (fases 1 e 2):** Swing Low, Peixe Vivo e Ó Abre Alas entraram já na unidade 3. Na unidade 5, Luar do Sertão ficou para depois (arranjo a conferir na partitura original) e entraram duas cantigas folclóricas. Na 6, o arpejo em 6/8 e House of the Rising Sun ficaram para a fase 3. Um teste confere que nenhuma lição usa um acorde antes de ensiná-lo.
 | **7. Melodia na TAB e notas no braço** | TAB com ritmo; **notas-guia do braço** (cordas soltas, casas 5, 7 e 12, oitavas), como no piano. | melodia de Greensleeves; Romance Anônimo (parte 1) |
 | **8. Samba e baião** | Baião e samba simplificados; dominantes secundárias (A7 → Dm). | Mulher Rendeira (versão folclórica); Com Que Roupa? (Noel Rosa) |
 | **9. Pestana e capotraste** | Fá e Si menor (do fácil à pestana), capotraste para trocar de tom, blues de 12 compassos com toque junto. | Danny Boy; Aura Lea |
@@ -155,12 +157,12 @@ Regra:
 - Tico-Tico no Fubá (Zequinha de Abreu †1935; **só instrumental**, porque a letra de 1931 não está liberada).
 - Sons de Carrilhões (João Pernambuco).
 - Abismo de Rosas (Canhoto †1928).
-- Folclore: Ciranda Cirandinha, Cai Cai Balão, Sapo Cururu, Peixe Vivo, Mulher Rendeira (versão folclórica de 1928).
+- Folclore: Ciranda Cirandinha, Cai Cai Balão, Sapo Cururu, Peixe Vivo, Marcha Soldado, O Cravo e a Rosa, Mulher Rendeira (versão folclórica de 1928).
 - Noite Feliz (letra em português de Frei Pedro Sinzig †1952).
 
 **Internacionais**
 - Greensleeves, House of the Rising Sun (tradicional, **sem** o arranjo dos Animals), Scarborough Fair (tradicional, **não** a versão de Simon & Garfunkel).
-- Amazing Grace, Oh! Susanna, Will the Circle Be Unbroken (texto de 1907), Danny Boy, Aura Lea (a melodia de "Love Me Tender", com a letra de 1861), Swing Low, La Cucaracha, melodia de Parabéns (sem a letra em português).
+- Amazing Grace, Oh! Susanna, Will the Circle Be Unbroken (texto de 1907), When the Saints Go Marching In, Red River Valley, Danny Boy, Aura Lea (a melodia de "Love Me Tender", com a letra de 1861), Swing Low, La Cucaracha, melodia de Parabéns (sem a letra em português).
 
 **Clássicas**
 - Romance Anônimo (parte 1).
@@ -211,8 +213,8 @@ Uma progressão de acordes não tem direito autoral. O app ensina a progressão 
 - **Dicionário de acordes:** diagrama, som, variações (fácil → completa), quiz diagrama ↔ nome e "monte o acorde" no braço virtual.
 - **Notas-guia no braço:** o mesmo método do piano, adaptado ao braço do violão.
 - **Ouvido:** maior × menor; "qual acorde mudou?" (I, IV ou V); tirar de ouvido a progressão de uma música.
-- **Revisão do dia** (já existe): passa a incluir acordes e trocas que estão no ponto de revisar.
-- **Gravar e comparar** com o modelo, com lista de autoavaliação.
+- **Revisão do violão** (construída na fase 2): acordes, trocas e batidas das lições concluídas voltam em caixas de Leitner (1, 2, 4, 8 e 16 dias; erro volta para amanhã), até 6 por rodada e intercalados. O acorde é montado **de memória** e conferido pelo microfone (olhar o desenho conta como erro); a troca é cronometrada (A→B→A→B→A, até 3 s por troca); a batida passa pelo treino no tempo (nota mínima 75%). Sem microfone, autoavaliação.
+- **Gravar e comparar** (construído na fase 2): no "Tocar junto", grava pelo microfone enquanto a música toca; no fim, a gravação para ouvir (e baixar), um botão para ouvir o modelo e uma lista de autoavaliação (acordes limpos, trocas no tempo, mão direita sem parar, até o fim) que sugere a nota. A gravação fica só no aparelho. Ouvir a própria gravação ajuda a perceber o que passa despercebido enquanto se toca (Boucher, Creech & Dubé, 2020).
 - **Prática mental** ("trocas no ar") para dias de dedos doloridos.
 
 ---
@@ -223,11 +225,14 @@ Uma progressão de acordes não tem direito autoral. O app ensina a progressão 
 
 - **Afinar:** algoritmo MPM/YIN no tempo do sinal, janela de 2048–4096 amostras, interpolação e mediana. Em sala silenciosa, a precisão chega a ±1–2 cents.
 - **Conferir se você tocou o acorde esperado**, usando o perfil de classes de altura ("chroma") comparado com modelos de acorde e com os acordes parecidos. Isso é bem mais confiável do que adivinhar um acorde qualquer. Pesquisas com violão relatam ~90% em maior/menor com microfone, mas não em celular em sala barulhenta, então pode ser menor.
-- **Medir o tempo da batida:** detecção de ataque por fluxo espectral num AudioWorklet, com calibração por aparelho. Depois de calibrado, a meta é ±10–20 ms.
+  - *Como ficou:* o modelo de cada acorde usa as notas exatas do desenho com os harmônicos; a afinação geral do violão é estimada a partir dos picos; a 7ª harmônica natural (~31 cents baixa) não conta como sétima do acorde. Nos testes com as amostras de nylon do app: todos os acordes do dicionário reconhecidos, os pares clássicos (C×Am, E×E7, D×Dm…) não confundidos, no máximo 2 aceites errados em 506 combinações e ≥95% de acerto com ruído, violão 20 cents baixo e batida irregular.
+- **Medir o tempo da batida:** detecção de ataque por fluxo espectral, com calibração por aparelho. Depois de calibrado, a meta é ±10–20 ms.
+  - *Como ficou:* fluxo espectral em bandas logarítmicas com filtro de máximo (Böck & Widmer, 2013), sobre o analisador do Web Audio a cada 16 ms; o clique do metrônomo é agudo (6,4–7,4 kHz) e não é confundido com uma batida. Nos testes: todas as batidas achadas a 70 e 100 bpm, desvio-padrão < 15 ms, nenhuma batida falsa nos contratempos vazios (640 de 640) e notas de dedilhado (uma corda por vez) achadas a 60 e 90 bpm. A calibração mede 8 batidas junto com o clique e recusa a medida se a dispersão passar de 60 ms.
+- **Apontar a corda que não soou** (melhor do que o previsto abaixo): pelos harmônicos que só aquela corda tem no acorde. Nos testes, mais de 95% das cordas abafadas mensuráveis foram apontadas, sem alarme falso nos acordes completos. Quando a nota da corda se repete em outra (ex.: a 5ª corda no Sol), não dá — aí o app oferece "corda por corda".
 
 **Não consegue de forma confiável:**
 
-- Saber **qual corda** ficou abafada ou trastejando. Dá para avisar "faltou a terça" quando a nota não está repetida em outra corda. Alternativa: "toque corda por corda" para conferir o acorde.
+- Saber **qual corda** ficou abafada quando a nota dela se repete em outra corda do acorde, nem distinguir trastejar de abafar. Alternativa: "toque corda por corda".
 - Saber se a batida foi **para cima ou para baixo**. Os trabalhos que fazem isso usam redes neurais ou acelerômetro, então o app mostra o padrão e julga só o tempo.
 - Medir o tempo com **fone Bluetooth**: o atraso é grande e variável. Alguns Android baratos também passam de 100 ms de atraso.
 - No **iPhone/Safari**, nem sempre dá para desligar o processamento de áudio do microfone, o que piora a detecção (testar em aparelho).
@@ -285,6 +290,8 @@ Uma progressão de acordes não tem direito autoral. O app ensina a progressão 
 
 Cada fase: testes de unidade e ponta a ponta, verificação visual no celular e publicação (com o código do Google).
 
+**Estado:** fase 1 publicada. Fase 2 construída: conferência do acorde e da corda que não soou, "Acorde a acorde" nas músicas, trocas contadas pelo microfone, batida no tempo com calibração, revisão espaçada, unidades 4–6, gravar e comparar, 16 músicas. Os testes ponta a ponta usam um microfone simulado com as amostras reais (`e2e/guitar-mic.mjs`, `guitar-strum.mjs`, `guitar-review.mjs`). Falta o teste em celular de verdade (Android e iPhone), que só dá para fazer com a pessoa.
+
 ---
 
 ## 10. Riscos
@@ -319,8 +326,12 @@ Cada fase: testes de unidade e ponta a ponta, verificação visual no celular e 
 - Técnico:
   - de Cheveigné & Kawahara (2002), YIN;
   - McLeod (2005), MPM;
-  - Fujishima (1999), perfil de classes de altura;
-  - Dixon (2006), detecção de ataques.
+  - Fujishima (1999), perfil de classes de altura ("Realtime chord recognition of musical sound", ICMC);
+  - Dixon (2006), detecção de ataques ("Onset detection revisited", DAFx);
+  - Bello et al. (2005), "A tutorial on onset detection in music signals", *IEEE Trans. Speech and Audio Processing* 13(5);
+  - Böck & Widmer (2013), "Maximum filter vibrato suppression for onset detection" (SuperFlux), DAFx;
+  - Repp (2005), "Sensorimotor synchronization: a review of the tapping literature", *Psychonomic Bulletin & Review* 12(6).
+- Revisão espaçada: Leitner (1972), *So lernt man lernen*; Cepeda et al. (2006), *Psychological Bulletin* 132(3), 354–380.
 - Lei 9.610/98 (direitos autorais) — https://www.planalto.gov.br/ccivil_03/LEIS/L9610.htm
 
 Observação: parte das citações foi conferida pelo resumo ou índice, não pelo texto completo, porque alguns sites (Frontiers, ResearchGate, arXiv, ISMIR, Wikipedia) estavam bloqueados neste ambiente. Os números técnicos (precisão do microfone) serão conferidos de novo em testes próprios antes de qualquer promessa no app.

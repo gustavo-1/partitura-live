@@ -50,7 +50,7 @@ export default function GuitarHome({ dash }: { dash: ReactNode }) {
           ? firstTime
             ? 'Afinar, conhecer o violão e tocar o primeiro acorde com a primeira batida — tudo nesta primeira lição.'
             : `${next.unit.title} · ${next.lesson.summary}`
-          : 'Continue com as músicas e o minuto de trocas. Novas unidades estão chegando.'}
+          : 'Continue com as músicas, a revisão e o minuto de trocas. Novas unidades estão chegando.'}
       </p>
       <div className="row" style={{ marginTop: 6 }}>
         {next ? (
@@ -155,11 +155,12 @@ export default function GuitarHome({ dash }: { dash: ReactNode }) {
           <h3>Como o app ouve o violão</h3>
           <p className="small muted" style={{ marginBottom: 6 }}>
             Deixe o celular ou computador a uns 30–50 cm do violão e permita o <b>microfone</b> quando pedido. O app usa o microfone para o afinador,
-            para conferir cada corda de um acorde e para seguir as notas de uma melodia. Ambientes silenciosos funcionam melhor.
+            para reconhecer o acorde (e a corda que não soou), seguir as notas de uma melodia e conferir se cada batida caiu no tempo. Ambientes
+            silenciosos funcionam melhor.
           </p>
           <p className="small muted" style={{ marginBottom: 0 }}>
-            A direção da batida (para baixo ou para cima) não dá para ouvir com segurança pelo microfone — por isso o app mostra a batida, toca junto
-            com você e pede que você mesmo avalie como foi.
+            A direção da batida (para baixo ou para cima) não dá para ouvir com segurança pelo microfone: nisso, o app mostra, toca junto com você e
+            pede que você mesmo avalie como foi.
           </p>
           <div className="row" style={{ marginTop: 10 }}>
             <button className="btn" onClick={() => navigate('/treino/afinador')}>

@@ -125,15 +125,36 @@ const GUITAR: Principle[] = [
     refs: [23, 22],
   },
   {
+    icon: '🔁',
+    title: 'Lembrar de memória, em dias diferentes',
+    evidence:
+      'Tentar lembrar (em vez de olhar de novo) fixa mais o que foi aprendido, e revisões espaçadas em dias diferentes duram mais do que repetir tudo de uma vez. Em música, os resultados sobre espaçamento ainda são mistos, por isso as revisões são curtas e misturam acordes, trocas e batidas.',
+    inApp: [
+      'Revisão do violão: o acorde aparece só pelo nome e você monta de memória; o microfone confere (olhar o desenho conta como erro).',
+      'Cada acerto empurra a próxima revisão (1, 2, 4, 8, 16 dias); um erro traz o item de volta amanhã.',
+    ],
+    refs: [4, 5, 21, 6],
+  },
+  {
+    icon: '🎙️',
+    title: 'Ouvir a si mesmo',
+    evidence:
+      'Enquanto se toca, a atenção está nas mãos e muita coisa passa despercebida. Num estudo com violonistas universitários, rever a gravação da própria prática ajudou a notar problemas e a escolher como estudar (estudo pequeno: evidência inicial).',
+    inApp: [
+      '“Gravar enquanto toco” no modo Tocar junto: ouça, compare com o modo Ouvir e marque o que deu certo; a gravação fica só no aparelho.',
+    ],
+    refs: [32],
+  },
+  {
     icon: '🎤',
     title: 'O que o microfone consegue (e o que não)',
     evidence:
-      'Altura de uma nota isolada é medida com precisão (o afinador usa o método MPM). Já a direção da batida, para baixo ou para cima, não dá para ouvir com segurança num microfone de celular.',
+      'A altura de uma nota é medida com precisão (o afinador usa o método MPM). O acorde é reconhecido pelo perfil das 12 notas que soam, comparado com os acordes parecidos; o tempo de cada batida, pelo aumento repentino de energia no espectro. Mesmo músicos experientes variam algumas dezenas de milissegundos ao tocar junto com um metrônomo, por isso ±50 ms conta como “no tempo”. Já a direção da batida, para baixo ou para cima, não dá para ouvir com segurança num microfone de celular.',
     inApp: [
-      'Afinador e conferência do acorde corda por corda pelo microfone; “Nota a nota” espera cada nota da tablatura.',
-      'Na batida, o app mostra, toca junto e pede a sua autoavaliação, em vez de fingir que ouviu.',
+      'Reconhece o acorde tocado e aponta a corda que não soou; “Acorde a acorde” só segue a música quando ouve o acorde certo; o minuto de trocas é contado pelo microfone.',
+      'Batida no tempo: o app mede o atraso do seu aparelho e mostra cada batida no tempo, adiantada, atrasada, faltando ou “no ar”. A direção ele não julga.',
     ],
-    refs: [26],
+    refs: [26, 28, 29, 30, 31],
   },
 ];
 
@@ -165,6 +186,11 @@ const REFS: { n: number; text: string; url?: string }[] = [
   { n: 25, text: 'Evans, P., McPherson, G. E., & Davidson, J. W. (2013). The role of psychological needs in ceasing music and music learning activities. Psychology of Music, 41(5).' },
   { n: 26, text: 'McLeod, P., & Wyvill, G. (2005). A smarter way to find pitch. Proceedings of the International Computer Music Conference.' },
   { n: 27, text: "Simmons, A. L. (2012). Distributed practice and procedural memory consolidation in musicians' skill learning. Journal of Research in Music Education, 59(4), 357–368.", url: 'https://doi.org/10.1177/0022429411424798' },
+  { n: 28, text: 'Fujishima, T. (1999). Realtime chord recognition of musical sound: a system using Common Lisp Music. Proceedings of the International Computer Music Conference.' },
+  { n: 29, text: 'Dixon, S. (2006). Onset detection revisited. Proceedings of the 9th International Conference on Digital Audio Effects (DAFx).' },
+  { n: 30, text: 'Böck, S., & Widmer, G. (2013). Maximum filter vibrato suppression for onset detection. Proceedings of the 16th International Conference on Digital Audio Effects (DAFx).' },
+  { n: 31, text: 'Repp, B. H. (2005). Sensorimotor synchronization: a review of the tapping literature. Psychonomic Bulletin & Review, 12(6), 969–992.', url: 'https://doi.org/10.3758/BF03206433' },
+  { n: 32, text: 'Boucher, M., Creech, A., & Dubé, F. (2020). Video feedback and the choice of strategies of college-level guitarists during individual practice. Musicae Scientiae.', url: 'https://doi.org/10.1177/1029864918817577' },
 ];
 
 export default function MethodScreen() {

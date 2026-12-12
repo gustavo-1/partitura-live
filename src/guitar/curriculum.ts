@@ -1,5 +1,5 @@
 /**
- * Trilha do violão (fase 1: unidades 1–3). Princípios (ver docs/plano-violao.md):
+ * Trilha do violão (unidades 1–6). Princípios (ver docs/plano-violao.md):
  *  - ouvir e ver o modelo antes de tocar;
  *  - cada troca de acorde treinada sozinha (minuto de trocas) antes de entrar na música;
  *  - batida em movimento constante, contando "1 e 2 e" em voz alta;
@@ -293,6 +293,262 @@ export const GUITAR_CURRICULUM: GUnit[] = [
         activities: [
           { type: 'changes', a: 'D7', b: 'G', seconds: 60 },
           { type: 'song', songId: 'g-peixe-vivo', text: 'As trocas caem no meio do compasso (no “2”). Cante junto — ajuda a sentir onde o acorde muda.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'vu4',
+    title: 'Batida em movimento constante',
+    description: 'Colcheias, a batida do pop e a abafada; Lá menor, Sol com sétima e a progressão mais tocada do pop.',
+    color: '#10b981',
+    lessons: [
+      {
+        id: 'v-4-1',
+        title: 'Colcheias: descer e subir',
+        summary: 'A mão que já não parava agora encosta nas cordas na volta.',
+        activities: [
+          {
+            type: 'info',
+            title: 'O pêndulo encosta',
+            text: 'Até aqui, a mão subia **no ar** entre as batidas. Agora ela encosta nas cordas também na volta: **↓ no tempo, ↑ no “e”**. Conte em voz alta: “**1 e 2 e 3 e 4 e**”.\n\nPara cima, a mão pega só as cordas mais finas — não precisa acertar todas. Deixe o pulso solto, como quem sacode água da mão.',
+            pattern: 'colcheias',
+            chords: ['G', 'C'],
+          },
+          {
+            type: 'quiz',
+            question: 'Na batida em colcheias, quando a mão vai para cima?',
+            options: ['No “e”, entre os tempos', 'No tempo (1, 2, 3, 4)', 'Só no fim do compasso'],
+            answer: 0,
+            explain: 'O ↓ cai no número e o ↑ no “e”. A mão vai e volta sem parar, como um pêndulo.',
+            pattern: 'colcheias',
+          },
+          { type: 'strum', pattern: 'colcheias', chords: ['G', 'G', 'C', 'C'], tempo: 66, text: 'Comece devagar. Se ficar difícil, volte para “Só nos tempos” e só depois encoste na volta.' },
+        ],
+      },
+      {
+        id: 'v-4-2',
+        title: 'Lá menor',
+        summary: 'Do Dó para o Lá menor, só um dedo muda de lugar.',
+        teaches: ['Am'],
+        activities: [
+          { type: 'chord', chord: 'Am', text: 'Dedo 2 na casa 2 da 4ª corda, dedo 3 na casa 2 da 3ª, dedo 1 na casa 1 da 2ª. Da 5ª corda para baixo (não toque a 6ª).' },
+          { type: 'changes', a: 'C', b: 'Am', seconds: 60, text: 'Só o dedo 3 muda: da casa 3 da 5ª corda para a casa 2 da 3ª.' },
+          { type: 'strum', pattern: 'colcheias', chords: ['Am', 'Am', 'C', 'C', 'Am', 'Am', 'G', 'G'], tempo: 66 },
+        ],
+      },
+      {
+        id: 'v-4-3',
+        title: 'A batida do pop',
+        summary: 'O pêndulo continua; algumas idas e voltas passam no ar.',
+        activities: [
+          {
+            type: 'info',
+            title: 'Pular sem parar',
+            text: 'A **batida do pop** é a de colcheias com dois furos: **↓ · ↓ ↑ · ↑ ↓ ↑** (conte “**1 e 2 e 3 e 4 e**”). Onde tem “·”, a mão **continua o movimento**, mas passa por cima das cordas.\n\nO segredo é não parar a mão: se ela para, a batida atrasa. Primeiro faça só o movimento, sem tocar; depois encoste onde tem seta.',
+            pattern: 'pop',
+            chords: ['G', 'C'],
+          },
+          {
+            type: 'strum',
+            pattern: 'pop',
+            chords: ['G', 'G', 'C', 'C'],
+            tempo: 66,
+            text: 'Quando estiver firme, use “Conferir no tempo pelo microfone” para ver se cada batida cai no lugar.',
+          },
+        ],
+      },
+      {
+        id: 'v-4-4',
+        title: 'I–V–vi–IV: a progressão do pop',
+        summary: 'Sol, Ré, Mi menor e Dó: quatro acordes, milhares de músicas.',
+        activities: [
+          {
+            type: 'info',
+            title: 'Quatro acordes famosos',
+            text: 'Sol, Ré, Mi menor e Dó — no tom de Sol, os graus **I, V, vi e IV** — formam a sequência mais usada da música pop: baladas, rock, sertanejo, MPB.\n\nTrocar entre eles sem parar a mão direita abre a porta para muitas músicas (com o capotraste, em qualquer tom).',
+            chords: ['G', 'D', 'Em', 'C'],
+          },
+          { type: 'changes', a: 'Em', b: 'C', seconds: 60 },
+          { type: 'song', songId: 'g-estudo-quatro', text: 'Um estudo de 16 compassos, sem letra. Comece em “Só nos tempos” e passe para a batida do pop.' },
+        ],
+      },
+      {
+        id: 'v-4-5',
+        title: 'Sol com sétima e When the Saints',
+        summary: 'Um Sol diferente, que pede para ir ao Dó.',
+        teaches: ['G7'],
+        activities: [
+          {
+            type: 'chord',
+            chord: 'G7',
+            text: 'Dedo 3 na casa 3 da 6ª corda, dedo 2 na casa 2 da 5ª, dedo 1 na casa 1 da 1ª. Todas as cordas soam. O Sol com sétima “pede” para ir ao Dó.',
+          },
+          { type: 'changes', a: 'G7', b: 'C', seconds: 60 },
+          { type: 'song', songId: 'g-saints', text: 'Com a batida em colcheias ou a do pop. O Sol com sétima aparece uma vez, logo antes do Dó.' },
+        ],
+      },
+      {
+        id: 'v-4-6',
+        title: 'A batida abafada',
+        summary: 'O “tcha” no 2 e no 4: a mão abafa as cordas.',
+        activities: [
+          {
+            type: 'info',
+            title: 'Tum, tcha',
+            text: 'Na batida abafada, no **2** e no **4** a mão desce e **abafa** as cordas com a lateral da palma: sai um “**tcha**” seco, sem notas. Os outros golpes continuam iguais: **↓ · x · ↓ ↑ x ↑**.\n\nOutro jeito: no “x”, alivie a pressão da mão esquerda (sem tirar os dedos das cordas) enquanto a direita bate. Comece bem devagar.',
+            pattern: 'abafado',
+            chords: ['G', 'Em'],
+          },
+          { type: 'strum', pattern: 'abafado', chords: ['G', 'G', 'Em', 'Em', 'C', 'C', 'D', 'D'], tempo: 60 },
+        ],
+      },
+      {
+        id: 'v-4-7',
+        title: 'Red River Valley',
+        summary: 'Sol, Ré com sétima e Dó numa canção de caubói.',
+        activities: [
+          { type: 'song', songId: 'g-red-river', text: 'Escolha a batida: colcheias, pop ou abafada. Os acordes duram vários compassos — bom para firmar a mão direita.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'vu5',
+    title: 'Ritmos brasileiros I',
+    description: 'Marchinha, valsa e toada: três jeitos brasileiros de acompanhar. E o Mi maior.',
+    color: '#ef4444',
+    lessons: [
+      {
+        id: 'v-5-1',
+        title: 'Marchinha: Marcha Soldado',
+        summary: 'Tum, tum-tchá: o ritmo do carnaval.',
+        activities: [
+          {
+            type: 'info',
+            title: 'Tum, tum-tchá',
+            text: 'A **marchinha** tem compasso de **2 tempos**: “**1 e 2 e**”. A batida é **↓ · ↓ ↑**: um golpe no 1; no 2, desce e sobe — “tum, tum-tchá”.\n\nMarque o 1 com um pouco mais de força. É o ritmo de Ó Abre Alas e de quase todo o carnaval de rua.',
+            pattern: 'marchinha',
+            chords: ['D', 'A7'],
+          },
+          { type: 'strum', pattern: 'marchinha', chords: ['D', 'D', 'A7', 'A7', 'D', 'D', 'A7', 'D'], tempo: 88 },
+          { type: 'song', songId: 'g-marcha-soldado', text: 'Uma cantiga de roda que toda criança brasileira conhece. Ré e Lá com sétima.' },
+        ],
+      },
+      {
+        id: 'v-5-2',
+        title: 'Valsa: Noite Feliz',
+        summary: 'Baixo, tchá, tchá — com Sol, Ré com sétima e Dó.',
+        activities: [
+          { type: 'changes', a: 'D7', b: 'C', seconds: 60 },
+          {
+            type: 'song',
+            songId: 'g-noite-feliz',
+            text: 'A canção de Natal mais cantada do mundo (1818), com a letra em português de Frei Pedro Sinzig. Baixo no 1, batidas no 2 e no 3.',
+          },
+        ],
+      },
+      {
+        id: 'v-5-3',
+        title: 'Toada: polegar e batida',
+        summary: 'Baixo no 1 e no 3, batida no 2 e no 4: o jeito caipira de acompanhar.',
+        activities: [
+          {
+            type: 'info',
+            title: 'Baixo e batida em 4',
+            text: 'A **toada** é parente da valsa, mas em **4 tempos**: polegar no **baixo** no 1 e no 3, batida para baixo no 2 e no 4 — “**baixo, tchá, baixo, tchá**”.\n\nÉ a base de muitas modas de viola e cantigas tradicionais. O baixo, de novo, é a corda mais grossa do acorde.',
+            pattern: 'toada',
+            chords: ['G', 'D7'],
+          },
+          { type: 'strum', pattern: 'toada', chords: ['G', 'G', 'D7', 'D7', 'G', 'G', 'D7', 'G'], tempo: 72 },
+          { type: 'song', songId: 'g-cravo-rosa', text: 'Cantiga de roda tradicional. A troca para o Ré com sétima cai no meio do compasso, junto com o baixo do 3.' },
+        ],
+      },
+      {
+        id: 'v-5-4',
+        title: 'Mi maior e Lá menor',
+        summary: 'O mesmo desenho, uma corda ao lado.',
+        teaches: ['E'],
+        activities: [
+          { type: 'chord', chord: 'E', text: 'Dedo 2 na casa 2 da 5ª corda, dedo 3 na casa 2 da 4ª, dedo 1 na casa 1 da 3ª. Todas as cordas soam.' },
+          {
+            type: 'info',
+            title: 'Mesmo desenho',
+            text: 'Compare: o **Mi maior** e o **Lá menor** têm o mesmo desenho de dedos. No Lá menor, ele está **uma corda mais para baixo** (para o lado do chão). Para trocar, mova os três dedos juntos, sem desmontar a mão.',
+            chords: ['E', 'Am'],
+          },
+          { type: 'changes', a: 'E', b: 'Am', seconds: 60 },
+          { type: 'strum', pattern: 'toada', chords: ['Am', 'Am', 'E', 'E', 'Am', 'Am', 'E', 'Am'], tempo: 72 },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'vu6',
+    title: 'Dedilhado',
+    description: 'Polegar no baixo e três dedos nas cordas agudas: arpejo em 4 e em 3, Greensleeves, Scarborough Fair e o Fá com sétima maior.',
+    color: '#8b5cf6',
+    lessons: [
+      {
+        id: 'v-6-1',
+        title: 'Polegar e três dedos',
+        summary: 'p-i-m-a: cada dedo da mão direita tem a sua corda.',
+        activities: [
+          {
+            type: 'info',
+            title: 'Cada dedo, uma corda',
+            text: 'No dedilhado, a mão direita fica parada sobre as cordas e cada dedo cuida de uma: o **polegar (p)** toca o **baixo** do acorde; o **indicador (i)**, a **3ª corda**; o **médio (m)**, a **2ª**; e o **anelar (a)**, a **1ª**.\n\nO padrão **p i m a m i m i** ocupa um compasso de 4 tempos, uma nota a cada meio tempo. Os dedos puxam a corda para dentro da mão; o polegar empurra para baixo.',
+            pattern: 'arpejo',
+            chords: ['C', 'Am'],
+          },
+          {
+            type: 'quiz',
+            question: 'No dedilhado p-i-m-a, qual dedo toca a 2ª corda?',
+            options: ['O médio (m)', 'O indicador (i)', 'O anelar (a)'],
+            answer: 0,
+            explain: 'Indicador na 3ª, médio na 2ª, anelar na 1ª; o polegar fica com o baixo.',
+            pattern: 'arpejo',
+          },
+          {
+            type: 'strum',
+            pattern: 'arpejo',
+            chords: ['C', 'C', 'Am', 'Am'],
+            tempo: 60,
+            text: 'Devagar e por igual: todas as notas com o mesmo volume. O baixo pode soar um pouco mais forte.',
+          },
+        ],
+      },
+      {
+        id: 'v-6-2',
+        title: 'Arpejo em 3: Greensleeves',
+        summary: 'p i m a m i em três tempos, numa melodia de 400 anos.',
+        activities: [
+          { type: 'strum', pattern: 'arpejo-3', chords: ['Am', 'G', 'Am', 'E'], tempo: 72 },
+          { type: 'song', songId: 'g-greensleeves', text: 'Canção inglesa do século XVI. Firme as trocas em “Só nos tempos (3)” e depois dedilhe.' },
+        ],
+      },
+      {
+        id: 'v-6-3',
+        title: 'Fá com sétima maior',
+        summary: 'O primeiro Fá, sem pestana: um som de bossa.',
+        teaches: ['Fmaj7'],
+        activities: [
+          {
+            type: 'chord',
+            chord: 'Fmaj7',
+            text: 'Dedo 3 na casa 3 da 4ª corda, dedo 2 na casa 2 da 3ª, dedo 1 na casa 1 da 2ª. Só as 4 cordas mais finas; a 1ª soa solta.',
+          },
+          { type: 'changes', a: 'C', b: 'Fmaj7', seconds: 60 },
+          { type: 'strum', pattern: 'arpejo', chords: ['C', 'C', 'Fmaj7', 'Fmaj7', 'C', 'C', 'Fmaj7', 'C'], tempo: 60 },
+        ],
+      },
+      {
+        id: 'v-6-4',
+        title: 'Scarborough Fair',
+        summary: 'Lá menor, Sol, Dó e Ré numa balada antiga.',
+        activities: [
+          { type: 'changes', a: 'Am', b: 'D', seconds: 60 },
+          { type: 'song', songId: 'g-scarborough', text: 'Balada tradicional inglesa. O Ré maior no meio dá a cor antiga da melodia.' },
         ],
       },
     ],
