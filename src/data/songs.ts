@@ -91,6 +91,31 @@ const SPECS: SongSpec[] = [
     rh: 'E4q@3 E4 E4h | E4q@3 E4 E4h | E4q@3 G4@5 C4q.@1 D4e@2 | E4w@3 | F4q@4 F4 F4q.@4 F4e | F4q@4 E4@3 E4 E4e E4 | E4q@3 D4@2 D4 E4@3 | D4h@2 G4@5 | E4q@3 E4 E4h | E4q@3 E4 E4h | E4q@3 G4@5 C4q.@1 D4e@2 | E4w@3 | F4q@4 F4 F4 F4 | F4@4 E4@3 E4 E4e E4 | G4q@5 G4 F4@4 D4@2 | C4w@1',
   },
   {
+    id: 'deck-the-halls',
+    title: 'Deck the Halls',
+    composer: 'Tradicional galesa (Nos Galan)',
+    description: 'A canção de Natal do “fa-la-la-la-la”. Fá maior: armadura com um bemol (Si♭) e um Si natural na subida do meio.',
+    level: 2,
+    tempo: 104,
+    key: -1,
+    tags: ['mão direita', 'natal', 'armadura'],
+    rh: 'C5q.@5 Bb4e@4 A4q@3 G4@2 | F4@1 G4@2 A4@3 F4@1 | G4e@2 A4@3 Bb4@4 G4@2 A4q.@4 G4e@3 | F4q@2 E4@1 F4h@2 | C5q.@5 Bb4e@4 A4q@3 G4@2 | F4@1 G4@2 A4@3 F4@1 | G4e@2 A4@3 Bb4@4 G4@2 A4q.@4 G4e@3 | F4q@2 E4@1 F4h@2 | G4q.@1 A4e@2 Bb4q@3 G4@1 | A4q.@2 Bb4e@3 C5q@4 G4@1 | A4e@1 B4@2 C5q@1 D5e@2 E5@3 F5q@4 | E5q@3 D5@2 C5h@1 | C5q.@5 Bb4e@4 A4q@3 G4@2 | F4@1 G4@2 A4@3 F4@1 | D5e@2 D5 D5 D5 C5q.@1 Bb4e@4 | A4q@3 G4@2 F4h@1',
+  },
+  {
+    id: 'deck-the-halls-bar',
+    title: 'Deck the Halls (piano-bar)',
+    composer: 'Tradicional galesa — arranjo Partitura Live',
+    description:
+      'A mesma melodia com acompanhamento de piano-bar, num clima de jazz de fim de ano: a esquerda alterna baixo e acorde de sétima (“um-pá”). Comece com as mãos separadas e devagar.',
+    level: 3,
+    tempo: 96,
+    key: -1,
+    tags: ['duas mãos', 'natal', 'jazz'],
+    rh: 'C5q.@5 Bb4e@4 A4q@3 G4@2 | F4@1 G4@2 A4@3 F4@1 | G4e@2 A4@3 Bb4@4 G4@2 A4q.@4 G4e@3 | F4q@2 E4@1 F4h@2 | C5q.@5 Bb4e@4 A4q@3 G4@2 | F4@1 G4@2 A4@3 F4@1 | G4e@2 A4@3 Bb4@4 G4@2 A4q.@4 G4e@3 | F4q@2 E4@1 F4h@2 | G4q.@1 A4e@2 Bb4q@3 G4@1 | A4q.@2 Bb4e@3 C5q@4 G4@1 | A4e@1 B4@2 C5q@1 D5e@2 E5@3 F5q@4 | E5q@3 D5@2 C5h@1 | C5q.@5 Bb4e@4 A4q@3 G4@2 | F4@1 G4@2 A4@3 F4@1 | D5e@2 D5 D5 D5 C5q.@1 Bb4e@4 | A4q@3 G4@2 F4h@1',
+    // Fmaj7 | Dm7 B♭maj7 | Gm7 C7 | F6 (×2, com D7 no fim) | Gm7 C7 | Am7 | Dm7 G7 | C C7 | Fmaj7 | Dm7 B♭maj7 | Gm7 C7 | F6
+    lh: 'F2q@5 (A2@3 E3@1)q C3q@2 (A2@3 E3@1)q | D3q@5 (F3@3 C4@1)q Bb2q@5 (D3@3 A3@1)q | G2q@5 (Bb2@3 F3@1)q C3q@5 (E3@3 Bb3@1)q | F2q@5 (A2@3 D3@1)q C3q@2 (A2@3 D3@1)q | F2q@5 (A2@3 E3@1)q C3q@2 (A2@3 E3@1)q | D3q@5 (F3@3 C4@1)q Bb2q@5 (D3@3 A3@1)q | G2q@5 (Bb2@3 F3@1)q C3q@5 (E3@3 Bb3@1)q | F2q@5 (A2@3 D3@1)q D3q@5 C4q@1 | G2q@5 (Bb2@3 F3@1)q C3q@5 (E3@3 Bb3@1)q | A2q@5 (C3@3 G3@1)q E3q@2 (C3@3 G3@1)q | D3q@5 (F3@3 C4@1)q G2q@5 (B2@3 F3@1)q | C3q@5 (E3@3 G3@1)q C3q@5 (E3@3 Bb3@1)q | F2q@5 (A2@3 E3@1)q C3q@2 (A2@3 E3@1)q | D3q@5 (F3@3 C4@1)q Bb2q@5 (D3@3 A3@1)q | G2q@5 (Bb2@3 F3@1)q C3q@5 (E3@3 Bb3@1)q | (F2@5 A2@3 D3@1)w',
+  },
+  {
     id: 'velho-macdonald',
     title: 'O Velho MacDonald',
     composer: 'Tradicional',
