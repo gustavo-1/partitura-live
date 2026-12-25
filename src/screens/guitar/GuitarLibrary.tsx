@@ -5,6 +5,8 @@ import { useStore } from '../../lib/store';
 import { progress } from '../../state/progress';
 import { navigate } from '../../lib/router';
 import { LevelDots } from '../../components/Icon';
+import { CifraInvite } from '../../components/CifraInvite';
+import { cifraSong, listCifras } from '../../state/cifras';
 import { InstrumentSwitch } from '../../components/InstrumentSwitch';
 
 const GROUPS: { id: 'brasil' | 'mundo' | 'estudo'; title: string }[] = [
@@ -43,15 +45,27 @@ export function GuitarSongCard({ song: s, plays }: { song: GuitarSong; plays?: n
 export function GuitarLibrary() {
   const p = useStore(progress);
   const songs = guitarSongs();
+  const mine = listCifras(p);
   return (
     <div>
       <div className="page-header">
         <h1 style={{ flex: 1 }}>Músicas</h1>
         <InstrumentSwitch compact />
       </div>
-      <p className="muted">
-        Cifra com os acordes sobre a letra, a batida acendendo no tempo e o app tocando junto. Todas em domínio público, com arranjos para quem está
-        começando.
+      <CifraInvite />
+      {mine.length > 0 && (
+        <section style={{ marginTop: 18 }}>
+          <h2>🎵 Minhas músicas</h2>
+          <div className="grid cols-2">
+            {mine.map((c) => (
+              <GuitarSongCard key={c.id} song={cifraSong(c)} plays={p.songs[c.id]?.plays} />
+            ))}
+          </div>
+        </section>
+      )}
+      <p className="muted" style={{ marginTop: 18 }}>
+        As músicas do app têm os acordes sobre a letra, a batida acendendo no tempo e o app tocando junto. Todas em domínio público, com arranjos
+        para quem está começando.
       </p>
       {GROUPS.map((g) => {
         const list = songs.filter((s) => s.spec.collection === g.id).sort((a, b) => a.spec.level - b.spec.level);
@@ -67,13 +81,6 @@ export function GuitarLibrary() {
           </section>
         );
       })}
-      <div className="card flat small" style={{ marginTop: 18 }}>
-        <b>E as músicas que eu gosto?</b>
-        <p className="muted" style={{ margin: '4px 0 0' }}>
-          Em breve: colar a cifra de qualquer música (ela fica só na sua conta) e tocar junto com a gravação original de músicas famosas que usam os acordes que
-          você já sabe.
-        </p>
-      </div>
     </div>
   );
 }

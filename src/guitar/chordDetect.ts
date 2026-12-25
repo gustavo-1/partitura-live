@@ -1,5 +1,5 @@
 import { FFT } from '../audio/fft';
-import { CHORDS, chordShape, shapeNotes, type ChordShape } from './chords';
+import { CHORDS, chordShape, chordShapes, shapeNotes, type ChordShape } from './chords';
 
 /**
  * Conferir se o acorde tocado é o esperado, pelo microfone.
@@ -171,7 +171,7 @@ export function rankChords(chroma: Chroma, target: string, variant?: number): Ch
   const out: ChordMatch[] = [];
   for (const c of candidates(target)) {
     if (c === target) {
-      const vs = variant !== undefined ? [variant] : (CHORDS[c] ?? []).map((_, i) => i);
+      const vs = variant !== undefined ? [variant] : (chordShapes(c) ?? []).map((_, i) => i);
       let best = -1;
       for (const v of vs) {
         const m = model(c, v);

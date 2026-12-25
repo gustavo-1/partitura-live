@@ -39,6 +39,7 @@ const GuitarSongScreen = lazy(() => import('./screens/guitar/GuitarSongScreen'))
 const GuitarLessonScreen = lazy(() => import('./screens/guitar/GuitarLessonScreen'));
 const TunerScreen = lazy(() => import('./screens/guitar/TunerScreen'));
 const ChangesScreen = lazy(() => import('./screens/guitar/ChangesScreen'));
+const CifraScreen = lazy(() => import('./screens/CifraScreen'));
 const ChordBook = lazy(() => import('./screens/guitar/ChordBook'));
 const StrumScreen = lazy(() => import('./screens/guitar/StrumScreen'));
 const GuitarReview = lazy(() => import('./screens/guitar/GuitarReview'));
@@ -100,6 +101,9 @@ export function App() {
         full = true;
       } else page = <GuitarSongScreen id={decodeURIComponent(second ?? '')} query={route.query} />;
       break;
+    case 'cifra':
+      page = <CifraScreen key={second ?? 'nova'} id={second && decodeURIComponent(second)} />;
+      break;
     case 'licao':
       page = <LessonScreen key={second} id={second} />;
       full = true;
@@ -122,7 +126,7 @@ export function App() {
       else if (second === 'leitura-primeira-vista') page = <SightReading />;
       else if (second === 'ouvido') page = <EarTraining />;
       else if (second === 'afinador') page = <TunerScreen />;
-      else if (second === 'trocas') page = <ChangesScreen />;
+      else if (second === 'trocas') page = <ChangesScreen query={route.query} />;
       else if (second === 'acordes') page = <ChordBook />;
       else if (second === 'batida') page = <StrumScreen />;
       else if (second === 'revisao') {
@@ -155,7 +159,7 @@ export function App() {
   }
 
   const activePath =
-    '/' + (first === 'licao' ? 'trilha' : first === 'musica' || first === 'violao' ? 'musicas' : first === 'amigo' || first === 'chat' ? 'amigos' : first === 'progresso' ? 'perfil' : (first ?? ''));
+    '/' + (first === 'licao' ? 'trilha' : first === 'musica' || first === 'violao' || first === 'cifra' ? 'musicas' : first === 'amigo' || first === 'chat' ? 'amigos' : first === 'progresso' ? 'perfil' : (first ?? ''));
   const navLinks = (
     <>
       {NAV.map((n) => (

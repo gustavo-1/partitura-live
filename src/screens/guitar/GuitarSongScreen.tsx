@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { markPracticeActive, usePracticeTime } from '../../lib/usePracticeTime';
-import { guitarSong } from '../../guitar/songs';
+import { hardestChange, isCifraId } from '../../guitar/cifra';
+import { anyGuitarSong } from '../../state/cifras';
 import { GuitarEngine, type GuitarMode } from '../../guitar/engine';
 import { getPattern } from '../../guitar/strum';
 import { patternFor, type GuitarSong } from '../../guitar/song';
@@ -16,8 +17,8 @@ import { CifraView } from '../../components/guitar/CifraView';
 import { BpmInput, BPM_MAX, BPM_MIN } from '../../components/BpmInput';
 import { Icon, LevelDots } from '../../components/Icon';
 import { Seg } from '../../components/ui';
-import { back } from '../../lib/router';
-import { bumpDay, recordSong } from '../../state/progress';
+import { back, navigate } from '../../lib/router';
+import { bumpDay, progress, recordSong } from '../../state/progress';
 import { midiName } from '../../music/theory';
 import { useStore } from '../../lib/store';
 import { settings } from '../../state/settings';
@@ -28,7 +29,8 @@ const ChordWait = lazy(() => import('../../components/guitar/ChordWait').then((m
 type Mode = GuitarMode | 'wait' | 'chords';
 
 export default function GuitarSongScreen({ id, query }: { id: string; query?: URLSearchParams }) {
-  const song = guitarSong(id);
+  const p = useStore(progress);
+  const song = anyGuitarSong(id, p);
   if (!song) return <div className="empty">Música não encontrada.</div>;
   return <SongPanel key={song.id} song={song} query={query} />;
 }
@@ -130,6 +132,11 @@ export function SongPanel({
             <h1 style={{ marginBottom: 2 }}>{song.title}</h1>
             <div className="small muted">{song.spec.composer}</div>
           </div>
+          {isCifraId(song.id) && (
+            <button className="btn sm" onClick={() => navigate('/cifra/' + encodeURIComponent(song.id))}>
+              Editar
+            </button>
+          )}
         </div>
       )}
       {embedded && (
@@ -147,6 +154,8 @@ export function SongPanel({
       <p className="small muted" style={{ marginTop: 0 }}>
         {song.spec.description}
       </p>
+
+      {isCifraId(song.id) && <HardChange song={song} />}
 
       <Seg<Mode>
         value={mode}
@@ -307,6 +316,17 @@ export function SongPanel({
         </>
       )}
     </div>
+  );
+}
+
+/** Atalho para treinar sozinha a troca que mais pesa na música da pessoa. */
+function HardChange({ song }: { song: GuitarSong }) {
+  const pair = useMemo(() => hardestChange(song.bars.flatMap((b) => b.changes.map((c) => c.chord))), [song]);
+  if (!pair) return null;
+  return (
+    <button className="chip-btn" style={{ marginBottom: 12 }} onClick={() => navigate('/treino/trocas?par=' + encodeURIComponent(pair.join(',')))}>
+      ⚡ Treinar antes a troca {pair[0]} ↔ {pair[1]}
+    </button>
   );
 }
 

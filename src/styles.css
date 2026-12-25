@@ -3841,3 +3841,44 @@ a.chip-btn {
   padding: 1px 8px;
   cursor: pointer;
 }
+
+/* colar cifra */
+.cifra-invite {
+  margin-top: 14px;
+}
+.cifra-input {
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* 16px: menor que isso o iPhone dá zoom ao tocar no campo */
+  font-size: 16px;
+  line-height: 1.45;
+  resize: vertical;
+}
+.cifra-names {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 10px;
+}
+.cifra-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 6px 0;
+}
+.cifra-chips .chip-btn.chord-chip {
+  min-width: 48px;
+  min-height: 40px;
+}
+.cifra-chips .chip-btn.on.chord-chip {
+  outline: 2px solid var(--accent);
+}
+.chord-edit {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 4px 0 10px;
+}
+.bad-text {
+  color: var(--bad);
+}

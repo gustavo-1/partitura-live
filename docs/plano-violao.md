@@ -194,6 +194,8 @@ Uma progressão de acordes não tem direito autoral. O app ensina a progressão 
 
 ### 5.3 Importar cifra
 
+> **Feito** (`src/guitar/cifra.ts`, `src/screens/CifraScreen.tsx`). Diferença em relação ao plano: a letra **não é guardada** em lugar nenhum e não há compartilhamento com a comunidade.
+
 - **Colar o texto de uma cifra** (acordes sobre a letra, como copiado do Cifra Club) ou um arquivo **ChordPro**. O app reconhece os acordes, as partes ([Intro], [Refrão]), o tom e o capotraste.
 - Mostra uma prévia editável, porque o alinhamento pode se perder ao colar.
 - Permite **transpor** e sugere **capotraste** para usar formas fáceis.
