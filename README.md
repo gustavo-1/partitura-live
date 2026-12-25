@@ -80,23 +80,17 @@ npm test           # testes automatizados
 npm run test:rules # testes das regras de segurança (emulador do Firestore; requer Java)
 npm run build      # gera a versão de produção em dist/
 npm run preview    # serve a versão de produção localmente
+npm run previa     # versão de teste (dados de exemplo, sem banco real) em localhost:4173
+npm run local      # app + emuladores do Firebase (login e regras sem tocar em nada real)
 ```
 
 ---
 
 ## Publicar
 
-O app está hospedado no **Firebase Hosting** (projeto `partitura-live-2jo`, configurado em `.firebaserc`). Para publicar uma nova versão:
+O app está no **Firebase Hosting** (projeto `partitura-live-2jo`): https://partitura-live-2jo.web.app
 
-```bash
-npm install -g firebase-tools
-firebase login
-npm run deploy      # gera o build e publica site + regras do Firestore
-```
-
-Endereços: https://partitura-live-2jo.web.app e https://partitura-live-2jo.firebaseapp.com
-
-**Alternativa — GitHub Pages:** o workflow `.github/workflows/deploy.yml` (execução manual em *Actions → Deploy (GitHub Pages) → Run workflow*) publica em `https://gustavo-1.github.io/partitura-live/`. Antes, ative *Settings → Pages → Source: GitHub Actions* e adicione `gustavo-1.github.io` aos domínios autorizados do Firebase Authentication.
+Publicar é pelo GitHub, nunca pelo computador: **merge na `main` publica** site e regras do banco depois que os testes passam, e **toda branch enviada ganha um link de teste** com dados de exemplo (sem tocar no banco real). Passo a passo, como desfazer e o que fazer em cada falha: [`DEPLOY.md`](DEPLOY.md).
 
 ---
 

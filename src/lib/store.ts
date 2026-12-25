@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import './teste'; // versão de teste: grava os dados de exemplo antes de qualquer store ler o localStorage
 
 export interface Store<T> {
   get(): T;

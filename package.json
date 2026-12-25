@@ -9,8 +9,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "deploy": "npm run build && firebase deploy --only hosting,firestore:rules",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-partitura \"vitest run tests/rules.test.ts\""
+    "test:rules": "npx -y firebase-tools@15.40.0 emulators:exec --only firestore --project demo-partitura \"vitest run tests/rules.test.ts\"",
+    "previa": "node scripts/testar.mjs abrir",
+    "local": "node scripts/local.mjs"
   },
   "dependencies": {
     "@tonejs/midi": "^2.0.28",

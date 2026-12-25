@@ -1,0 +1,48 @@
+name: Link de teste
+
+on:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  previa:
+    name: Montar link de teste
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: previa-${{ github.ref }}
+      cancel-in-progress: true
+    environment:
+      name: teste
+      url: ${{ steps.link.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Montar a versão de teste (dados de exemplo, sem o banco real)
+        run: VERSAO="$GITHUB_REF_NAME ${GITHUB_SHA::7}" node scripts/testar.mjs montar
+      - run: npm install --global firebase-tools@15.40.0
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: projects/1026466136322/locations/global/workloadIdentityPools/github-teste/providers/repositorio
+          service_account: github-teste@partitura-live-2jo.iam.gserviceaccount.com
+      - name: Criar o link
+        id: link
+        working-directory: .teste
+        run: |
+          canal="$(printf '%s' "$GITHUB_REF_NAME" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9' '-' | cut -c1-40 | sed 's/^-*//; s/-*$//')"
+          firebase hosting:channel:deploy "${canal:-teste}" --expires 7d --no-authorized-domains \
+            --project partitura-live-2jo --non-interactive --json | tee /tmp/canal.json
+          url="$(jq -er '.result[].url' /tmp/canal.json)"
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          echo "### [Abrir a versão de teste]($url)" >> "$GITHUB_STEP_SUMMARY"

@@ -41,6 +41,8 @@ export function buildConfigRaw(): string {
 
 /** Configuração ativa: a colada nas configurações (avançado) tem prioridade sobre a do build. */
 export function activeConfig(): FirebaseOptions | null {
+  // versão de teste: nunca usa o Firebase de produção (só os emuladores, se pedidos)
+  if (import.meta.env.VITE_TESTE && !useEmulator()) return null;
   return parseFirebaseConfig(settings.get().firebaseConfig) ?? parseFirebaseConfig(buildConfigRaw());
 }
 
