@@ -25,6 +25,8 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      - name: Instalar ffmpeg (testes do microfone decodificam as gravações reais do violão)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
       - run: npm test
       - run: npm run build # typecheck + build
 
