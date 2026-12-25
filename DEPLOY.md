@@ -2,7 +2,7 @@
 
 Ninguém publica pelo computador. Quem publica é o GitHub:
 
-- **Merge na `main` = produção.** O site em https://partitura-live-2jo.web.app e as regras do banco (`firestore.rules`) só são publicados depois que os testes passam.
+- **Merge na `main` = produção.** O site (https://partitura.tomaello.com.br, também em https://partitura-live-2jo.web.app) e as regras do banco (`firestore.rules`) só são publicados depois que os testes passam.
 - **Toda branch enviada ganha um link de teste**, sem precisar abrir PR. O link usa **dados de exemplo salvos no navegador** e não fala com o banco real.
 - A `main` só recebe código por PR com o teste "Verificar" aprovado.
 - O GitHub entra no Google sem chave guardada (Workload Identity): só a `main` consegue publicar em produção.
@@ -49,6 +49,10 @@ No PR que causou o problema, clique em **Revert** e faça o merge do PR novo. Vo
 | Link de teste vazio | Os dados de exemplo (`src/lib/teste.ts`) ficaram para trás: atualize. |
 | Regra nova travou o app | Regras valem na hora: reverta o PR. Antes, teste com `npm run test:rules` ou `npm run local`. |
 | "Conferir se o site no ar..." vermelho | Algum arquivo não chegou. Reexecute o job; se persistir, veja quais linhas dizem `DIFERENTE`. |
+
+## Domínio
+
+`partitura.tomaello.com.br` aponta para o Hosting por um CNAME para `partitura-live-2jo.web.app`, configurado no Registro.br (DNS do domínio `tomaello.com.br`). O certificado HTTPS é renovado sozinho pelo Firebase. O domínio também está em Authentication → Domínios autorizados, para o login com Google funcionar nele.
 
 ## Configuração única (já feita uma vez pelo dono do projeto)
 
