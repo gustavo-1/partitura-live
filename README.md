@@ -4,7 +4,7 @@ App gratuito e livre para **aprender a ler partituras e tocar teclado** — e ag
 
 Funciona no navegador do celular, tablet ou computador, pode ser **instalado como app** (PWA) e funciona **offline**. Não precisa de cabo: o microfone basta. (Se o seu teclado tiver USB/MIDI, ele também é reconhecido.)
 
-> **App publicado:** https://partitura-live-2jo.web.app (Firebase Hosting, projeto `partitura-live-2jo`).
+> **App publicado:** https://partitura.tomaello.com.br (Firebase Hosting, projeto `partitura-live-2jo`).
 
 ---
 
@@ -88,7 +88,7 @@ npm run local      # app + emuladores do Firebase (login e regras sem tocar em n
 
 ## Publicar
 
-O app está no **Firebase Hosting** (projeto `partitura-live-2jo`): https://partitura-live-2jo.web.app
+O app está no **Firebase Hosting** (projeto `partitura-live-2jo`): **https://partitura.tomaello.com.br** (também em https://partitura-live-2jo.web.app)
 
 Publicar é pelo GitHub, nunca pelo computador: **merge na `main` publica** site e regras do banco depois que os testes passam, e **toda branch enviada ganha um link de teste** com dados de exemplo (sem tocar no banco real). Passo a passo, como desfazer e o que fazer em cada falha: [`DEPLOY.md`](DEPLOY.md).
 
