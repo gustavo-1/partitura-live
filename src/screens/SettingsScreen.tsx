@@ -8,6 +8,7 @@ import { Seg, Toggle } from '../components/ui';
 import { Icon } from '../components/Icon';
 import { initMidi, input } from '../audio/input';
 import { InstrumentSwitch } from '../components/InstrumentSwitch';
+import { ReminderForm } from '../components/HabitCard';
 
 export function SettingsScreen() {
   const s = useStore(settings);
@@ -159,7 +160,16 @@ export function SettingsScreen() {
         <div className="field">
           <span className="label">Meta diária: {s.dailyGoalMin} minutos</span>
           <span className="tiny muted">Vale qualquer prática: lições, treinos, revisão e músicas. Cumprir a meta conta para as missões do dia.</span>
-          <input type="range" min={5} max={60} step={5} value={s.dailyGoalMin} onChange={(e) => set({ dailyGoalMin: Number(e.target.value) })} />
+          <Seg<string>
+            value={String(s.dailyGoalMin)}
+            onChange={(v) => set({ dailyGoalMin: Number(v) })}
+            options={[...new Set([2, 5, 10, 20, 30, s.dailyGoalMin])].sort((a, b) => a - b).map((m) => ({ value: String(m), label: `${m} min` }))}
+          />
+        </div>
+        <div className="field">
+          <span className="label">Horário combinado</span>
+          <span className="tiny muted">Escolha quando e onde você costuma ter 2 minutos. O app cria um lembrete no seu calendário (Google, Apple ou outro).</span>
+          <ReminderForm />
         </div>
       </div>
 

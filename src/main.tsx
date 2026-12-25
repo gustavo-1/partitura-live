@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles.css';
 import { App } from './App';
+import './lib/install'; // escuta o aviso de instalação desde o começo
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

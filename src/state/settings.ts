@@ -1,5 +1,6 @@
 import { createStore } from '../lib/store';
 import type { NamingStyle } from '../music/theory';
+import type { Reminder } from '../lib/calendar';
 
 export interface Settings {
   naming: NamingStyle;
@@ -28,6 +29,10 @@ export interface Settings {
   shareImports: boolean;
   /** instrumento ativo: muda Trilha, Músicas e Treino */
   instrument: 'piano' | 'violao';
+  /** horário combinado para praticar (vai para o calendário da pessoa) */
+  reminder: Reminder | null;
+  /** fechou o cartão "combine um horário" na tela inicial */
+  habitCardDismissed: boolean;
 }
 
 export const defaultSettings: Settings = {
@@ -43,12 +48,14 @@ export const defaultSettings: Settings = {
   theme: 'system',
   pianoVolume: 0.8,
   metronomeVolume: 0.6,
-  dailyGoalMin: 15,
+  dailyGoalMin: 2,
   firebaseConfig: '',
   computerKeyboard: true,
   onboarded: false,
   avatar: '',
   shareImports: true,
+  reminder: null,
+  habitCardDismissed: false,
 };
 
 export const settings = createStore<Settings>('pl.settings', defaultSettings);

@@ -4,6 +4,8 @@ import { guitarSong, guitarSongs, isGuitarSongId } from '../../guitar/songs';
 import { useStore } from '../../lib/store';
 import { dayCount, progress, today } from '../../state/progress';
 import { navigate } from '../../lib/router';
+import { TodayPicker } from '../../components/TodayPicker';
+import { HabitCard } from '../../components/HabitCard';
 import { Icon } from '../../components/Icon';
 import { ProgressBar } from '../../components/ui';
 import { nextGuitarLessonId } from './GuitarPath';
@@ -71,6 +73,22 @@ export default function GuitarHome({ dash }: { dash: ReactNode }) {
     <>
       {firstTime && hero}
       {dash}
+      {!firstTime && (
+        <TodayPicker
+          instrument="violao"
+          routes={{
+            two: '/treino/trocas',
+            five: next ? '/violao/licao/' + next.lesson.id : '/treino/revisao',
+            ten: recent[0] || suggestions[0] ? '/violao/' + encodeURIComponent((recent[0] ?? suggestions[0]).id) : '/musicas',
+            phone: [
+              { href: '/treino/acordes', label: 'desenhos de acordes' },
+              { href: '/treino/ouvido', label: 'treino de ouvido' },
+              { href: '/treino/ritmo', label: 'ritmo batendo na tela' },
+            ],
+          }}
+        />
+      )}
+      {!firstTime && <HabitCard />}
       {!firstTime && hero}
 
       {reviewable.length > 0 && (

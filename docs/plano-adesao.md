@@ -1,6 +1,13 @@
 # Plano de adesão: como fazer o app caber na rotina
 
-Estado: análise (dezembro de 2026). Nada daqui foi implementado ainda.
+Estado (dezembro de 2026): **Fase A implementada.**
+
+- Meta padrão de 2 min, com opções 2/5/10/20.
+- Cartão "Quanto tempo você tem agora?" com o instrumento ou só com o celular.
+- Cartão "Faça caber na rotina": horário combinado que vai para o Google Agenda ou para um arquivo .ics, a dica de deixar o instrumento à vista e o botão de instalar o app.
+- Os treinos sem instrumento já contavam para a meta e a sequência; o modo sem microfone já existia no violão (autoavaliação) e no teclado (teclado da tela). Agora o app avisa isso.
+
+Fases B, C e D ainda não foram feitas.
 
 ## 1. O problema
 

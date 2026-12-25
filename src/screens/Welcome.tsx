@@ -80,15 +80,15 @@ export function Welcome() {
               value={String(s.dailyGoalMin)}
               onChange={(v) => settings.set({ dailyGoalMin: Number(v) })}
               options={[
+                { value: '2', label: '2 min' },
                 { value: '5', label: '5 min' },
                 { value: '10', label: '10 min' },
-                { value: '15', label: '15 min' },
-                { value: '30', label: '30 min' },
+                { value: '20', label: '20 min' },
               ]}
             />
           </div>
           <p className="tiny muted" style={{ margin: '4px 0 0' }}>
-            Pouco todo dia rende mais do que muito de vez em quando. Dá para mudar depois nas configurações.
+            Comece pequeno: 2 minutos quase todo dia criam o hábito, e quase sempre você vai tocar mais. Dá para mudar depois.
           </p>
         </div>
       </div>

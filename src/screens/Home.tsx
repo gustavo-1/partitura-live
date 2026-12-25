@@ -5,6 +5,8 @@ import { useStore } from '../lib/store';
 import { progress, streakNow } from '../state/progress';
 import { settings } from '../state/settings';
 import { navigate } from '../lib/router';
+import { TodayPicker } from '../components/TodayPicker';
+import { HabitCard } from '../components/HabitCard';
 import { Icon } from '../components/Icon';
 import { ProgressBar } from '../components/ui';
 import { nextLessonId } from './PathScreen';
@@ -245,6 +247,22 @@ export function Home() {
         <>
           {firstTime && heroBlock}
           {dash}
+          {!firstTime && (
+            <TodayPicker
+              instrument="piano"
+              routes={{
+                two: '/treino/revisao',
+                five: next ? '/licao/' + next.lesson.id : '/treino/revisao',
+                ten: recent[0] ? '/tocar/' + encodeURIComponent(recent[0].id) : suggestions[0] ? '/tocar/' + encodeURIComponent(suggestions[0].id) : '/musicas',
+                phone: [
+                  { href: '/treino/leitura', label: 'leitura de notas' },
+                  { href: '/treino/ouvido', label: 'treino de ouvido' },
+                  { href: '/treino/ritmo', label: 'ritmo batendo na tela' },
+                ],
+              }}
+            />
+          )}
+          {!firstTime && <HabitCard />}
           {!firstTime && heroBlock}
 
           {!firstTime && (

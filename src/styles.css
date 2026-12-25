@@ -3743,3 +3743,75 @@ a.chip-btn {
   text-align: center;
   flex-shrink: 0;
 }
+
+/* ---------- adesão: "quanto tempo você tem" e "faça caber na rotina" ---------- */
+.today-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.today-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.today-tabs .chip {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 999px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-weight: 650;
+}
+.today-tabs .chip.on {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 12%, var(--surface));
+}
+.today-times {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.today-times .btn {
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 6px;
+}
+.habit-card {
+  margin-bottom: 14px;
+}
+.habit-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.habit-list li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.habit-list li.habit-form {
+  display: block;
+}
+.reminder-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.reminder-form input[type='time'] {
+  margin-left: 6px;
+  padding: 6px 8px;
+}
+.link-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  color: var(--accent);
+  font-weight: 650;
+  cursor: pointer;
+  text-decoration: underline;
+}
