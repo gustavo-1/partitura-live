@@ -4,6 +4,7 @@ import { back } from '../../lib/router';
 import { useStore } from '../../lib/store';
 import { changeKey, progress } from '../../state/progress';
 import { allGuitarLessons } from '../../guitar/curriculum';
+import { chordShape } from '../../guitar/chords';
 import { ChangesAct } from './activities';
 import { usePracticeTime } from '../../lib/usePracticeTime';
 
@@ -15,15 +16,23 @@ function lessonPairs(): [string, string][] {
   return out;
 }
 
-export default function ChangesScreen() {
+/** Par pedido por uma música (`?par=G,Bm`), se os dois acordes existirem. */
+function askedPair(query?: URLSearchParams): [string, string] | null {
+  const [a, b] = (query?.get('par') ?? '').split(',');
+  return a && b && a !== b && chordShape(a) && chordShape(b) ? [a, b] : null;
+}
+
+export default function ChangesScreen({ query }: { query?: URLSearchParams }) {
   usePracticeTime();
   const p = useStore(progress);
+  const asked = askedPair(query);
   const pairs = lessonPairs();
+  if (asked && !pairs.some((x) => changeKey(...x) === changeKey(...asked))) pairs.unshift(asked);
   const stat = (a: string, b: string) => p.changes?.[changeKey(a, b)];
   // sugestão: o par treinado com menor recorde (ou o mais antigo)
   const trained = pairs.filter(([a, b]) => stat(a, b));
   const suggestion = [...trained].sort((x, y) => (stat(...x)!.best - stat(...y)!.best) || stat(...x)!.last - stat(...y)!.last)[0] ?? pairs[0];
-  const [pair, setPair] = useState<[string, string]>(suggestion);
+  const [pair, setPair] = useState<[string, string]>(asked ?? suggestion);
   const [run, setRun] = useState(0);
   return (
     <div>

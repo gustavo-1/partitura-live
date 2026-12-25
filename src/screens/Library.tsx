@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { builtinSongs, songCollection, type SongCollection } from '../data/songs';
 import { deleteImported, listImported, onLibraryChange, saveImported, type ImportedRecord } from '../data/library';
 import { IMPORT_VERSION, type Song } from '../music/types';
@@ -11,6 +11,9 @@ import { navigate } from '../lib/router';
 import { Icon, LevelDots } from '../components/Icon';
 import { Seg, Toggle } from '../components/ui';
 import { handsInSong } from '../music/timeline';
+import { CifraInvite } from '../components/CifraInvite';
+import { listCifras } from '../state/cifras';
+import { cifraPianoSong } from '../guitar/cifra';
 
 const TrackPicker = lazy(() => import('../components/TrackPicker'));
 
@@ -55,6 +58,8 @@ export function Library() {
   const fileRef = useRef<HTMLInputElement>(null);
   const askTracks = (name: string, data: ArrayBuffer) =>
     new Promise<import('../music/midiImport').TrackChoice[] | null>((resolve) => setPicking({ name, data, resolve }));
+
+  const cifras = useMemo(() => listCifras(p).map(cifraPianoSong), [p.cifras]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const refresh = () => listImported().then(setImported);
   useEffect(() => {
@@ -155,6 +160,18 @@ export function Library() {
         Escolha uma música para aprender. Cada uma tem um <b>plano de estudo</b> que divide a peça em trechos e guia você das mãos separadas até
         o andamento original. As músicas que alguém importa ficam disponíveis para todos na seção <b>Da comunidade</b>.
       </p>
+
+      <CifraInvite />
+      {cifras.length > 0 && (
+        <section style={{ marginTop: 18 }}>
+          <h2>🎵 Minhas músicas</h2>
+          <div className="grid cols-2">
+            {cifras.map((s) => (
+              <SongCard key={s.id} song={s} best={p.songs[s.id]?.best} />
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="chip-choices" role="radiogroup" aria-label="Coleção" style={{ marginTop: 14 }}>
         {COLLECTIONS.map((c) => (

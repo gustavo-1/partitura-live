@@ -1,6 +1,7 @@
 import { createStore } from '../lib/store';
 import { ACHIEVEMENTS } from '../data/achievements';
 import { findLesson } from '../data/curriculum';
+import type { Cifra } from '../guitar/cifra';
 
 export interface LessonProgress {
   stars: number; // 0..3
@@ -65,6 +66,8 @@ export interface Progress {
   strums?: Record<string, { best: number; bpm: number; n: number; last: number }>;
   /** violão: revisão espaçada (caixa de Leitner 0..4 e próxima data) de acordes, trocas e batidas */
   greview?: Record<string, { box: number; due: string; n: number; last: number }>;
+  /** cifras coladas pela pessoa (só acordes e partes, sem a letra); vale a edição mais recente */
+  cifras?: Record<string, Cifra>;
   updatedAt: number;
 }
 
@@ -280,7 +283,8 @@ export function recordSong(id: string, stepKey: string | null, acc: number, temp
       bestTempo: full && acc >= 0.8 ? Math.max(prev.bestTempo ?? 0, tempoPct) : prev.bestTempo,
     };
     let events = p.events ?? [];
-    if (full && acc >= 0.8 && acc > prev.best + 0.001) {
+    // cifras coladas são particulares: não viram novidade para os amigos
+    if (full && acc >= 0.8 && acc > prev.best + 0.001 && !p.cifras?.[id]) {
       events = pushEvent(events, { k: 'song', t: `Tocou “${title ?? id}” com ${Math.round(acc * 100)}%`, at: Date.now(), ref: id });
     }
     const songTitles = title ? { ...(p.songTitles ?? {}), [id]: title } : p.songTitles;
@@ -486,6 +490,13 @@ export function mergeProgress(a: Progress, b: Progress): Progress {
         const x = a.greview?.[k];
         const y = b.greview?.[k];
         return [k, !y || (x && x.last >= y.last) ? x! : y];
+      }),
+    ),
+    cifras: Object.fromEntries(
+      [...new Set([...Object.keys(a.cifras ?? {}), ...Object.keys(b.cifras ?? {})])].map((k) => {
+        const x = a.cifras?.[k];
+        const y = b.cifras?.[k];
+        return [k, !y || (x && x.updatedAt >= y.updatedAt) ? x! : y];
       }),
     ),
     updatedAt: Math.max(a.updatedAt, b.updatedAt ?? 0),

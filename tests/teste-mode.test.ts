@@ -5,6 +5,8 @@ import { allLessons } from '../src/data/curriculum';
 import { builtinSongs } from '../src/data/songs';
 import { allGuitarLessons } from '../src/guitar/curriculum';
 import { guitarSong } from '../src/guitar/songs';
+import { cifraPianoSong } from '../src/guitar/cifra';
+import { cifraSong } from '../src/state/cifras';
 
 describe('versão de teste', () => {
   const d = dadosDeExemplo(new Date(2026, 11, 25, 12).getTime());
@@ -18,6 +20,13 @@ describe('versão de teste', () => {
     for (const id of Object.keys(d.progress.lessons)) expect(lessons.has(id), id).toBe(true);
     const songs = new Set(builtinSongs().map((s) => s.id));
     for (const id of Object.keys(d.progress.songs)) expect(songs.has(id) || !!guitarSong(id), id).toBe(true);
+  });
+
+  it('a cifra de exemplo vira música no violão e no teclado', () => {
+    for (const c of Object.values(d.progress.cifras!)) {
+      expect(cifraSong(c).bars.length).toBeGreaterThan(4);
+      expect(cifraPianoSong(c).notes.length).toBeGreaterThan(4);
+    }
   });
 
   it('preenche a tela inicial: sequência, prática da semana e XP', () => {

@@ -1,6 +1,8 @@
 import { idb } from '../lib/db';
 import type { Song } from '../music/types';
 import { builtinSong, builtinSongs } from './songs';
+import { cifraPianoSong } from '../guitar/cifra';
+import { getCifra } from '../state/cifras';
 
 /** Músicas temporárias (exercícios gerados, trechos de lições). */
 const temp = new Map<string, Song>();
@@ -42,6 +44,8 @@ function waitRemote(ms = 10000): Promise<void> {
 export async function getSong(id: string): Promise<Song | undefined> {
   const b = builtinSong(id);
   if (b) return b;
+  const cifra = getCifra(id);
+  if (cifra) return cifraPianoSong(cifra);
   if (temp.has(id)) return temp.get(id);
   try {
     const raw = sessionStorage.getItem('pl.temp.' + id);

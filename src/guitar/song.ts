@@ -9,7 +9,7 @@
  * Um acorde no começo do compasso entra no 1º tempo; no meio do texto, na metade do compasso
  * (ou no tempo indicado: "[D@3]"). Compasso sem acorde continua com o anterior.
  */
-import { CHORDS, chordShape, shapeNotes, STANDARD_TUNING, type ChordShape } from './chords';
+import { chordShape, shapeNotes, STANDARD_TUNING, type ChordShape } from './chords';
 import { getPattern, type Stroke, type StrumPattern } from './strum';
 
 export interface GuitarSongSpec {
@@ -25,7 +25,7 @@ export interface GuitarSongSpec {
   /** batida padrão e alternativas (ids de PATTERNS) */
   pattern: string;
   patterns?: string[];
-  collection: 'brasil' | 'mundo' | 'estudo';
+  collection: 'brasil' | 'mundo' | 'estudo' | 'minhas';
   lang?: 'pt' | 'en' | 'es';
   tags?: string[];
   sections: { name?: string; lines: string[] }[];
@@ -111,7 +111,7 @@ export function parseSong(spec: GuitarSongSpec): GuitarSong {
           pending = m[1];
           const atStart = part.slice(0, m.index).trim() === '';
           const beat = m[2] ? Number(m[2]) - 1 : atStart ? 0 : Math.floor(beats / 2);
-          if (!CHORDS[m[1]]) throw new Error(`${spec.id}: acorde sem forma cadastrada: ${m[1]}`);
+          if (!chordShape(m[1])) throw new Error(`${spec.id}: acorde sem forma cadastrada: ${m[1]}`);
           changes.push({ beat, chord: m[1] });
           if (!chords.includes(m[1])) chords.push(m[1]);
           last = m.index + m[0].length;

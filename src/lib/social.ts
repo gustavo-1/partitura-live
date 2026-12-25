@@ -186,7 +186,7 @@ export function buildProfile(code: string): PublicProfile {
   const titles = p.songTitles ?? {};
   const best: PublicProfile['best'] = {};
   Object.entries(p.songs)
-    .filter(([, v]) => v.best > 0)
+    .filter(([id, v]) => v.best > 0 && !p.cifras?.[id]) // cifras coladas são particulares
     .sort((a, b) => b[1].lastPlayed - a[1].lastPlayed)
     .slice(0, 40)
     .forEach(([id, v]) => {

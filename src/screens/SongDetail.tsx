@@ -21,6 +21,9 @@ import { account } from '../lib/account';
 import { sendChallenge, sendSong, social } from '../lib/social';
 import { builtinSong } from '../data/songs';
 import { Avatar } from '../components/Avatar';
+import { isCifraId } from '../guitar/cifra';
+import { getCifra } from '../state/cifras';
+import { CifraChords } from '../components/CifraChords';
 import { FriendPicker } from '../components/FriendPicker';
 
 export default function SongDetail({ id }: { id: string }) {
@@ -91,6 +94,11 @@ function SongDetailInner({ song, onReplace }: { song: Song; onReplace: (s: Song)
           <h1>{song.title}</h1>
           <div className="muted small">{song.composer}</div>
         </div>
+        {isCifraId(song.id) && getCifra(song.id) && (
+          <button className="btn sm" onClick={() => navigate('/cifra/' + encodeURIComponent(song.id))}>
+            Editar
+          </button>
+        )}
       </div>
 
       {song.source === 'import' && mine && (song.importVersion ?? 1) < IMPORT_VERSION && (
@@ -151,6 +159,15 @@ function SongDetailInner({ song, onReplace }: { song: Song; onReplace: (s: Song)
           </p>
         )}
       </div>
+
+      {isCifraId(song.id) && getCifra(song.id) && (
+        <>
+          <div className="section-title">
+            <h2>Acordes</h2>
+          </div>
+          <CifraChords cifra={getCifra(song.id)!} />
+        </>
+      )}
 
       {song.source === 'import' && (
         <>

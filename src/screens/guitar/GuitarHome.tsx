@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import { allGuitarLessons, findGuitarLesson } from '../../guitar/curriculum';
-import { guitarSong, guitarSongs, isGuitarSongId } from '../../guitar/songs';
+import { guitarSongs, isGuitarSongId } from '../../guitar/songs';
+import { isCifraId } from '../../guitar/cifra';
+import { anyGuitarSong, listCifras } from '../../state/cifras';
+import { CifraInvite } from '../../components/CifraInvite';
 import { useStore } from '../../lib/store';
 import { dayCount, progress, today } from '../../state/progress';
 import { navigate } from '../../lib/router';
@@ -21,13 +24,13 @@ export default function GuitarHome({ dash }: { dash: ReactNode }) {
   const nextId = nextGuitarLessonId(p);
   const next = nextId ? findGuitarLesson(nextId) : null;
   const played = Object.entries(p.songs)
-    .filter(([id]) => isGuitarSongId(id))
+    .filter(([id]) => isGuitarSongId(id) || isCifraId(id))
     .sort((a, b) => b[1].lastPlayed - a[1].lastPlayed);
   const firstTime = done === 0 && played.length === 0;
   const recent = played
-    .slice(0, 4)
-    .map(([id]) => guitarSong(id))
-    .filter((s): s is GuitarSong => !!s);
+    .map(([id]) => anyGuitarSong(id, p))
+    .filter((s): s is GuitarSong => !!s)
+    .slice(0, 4);
   const suggestions = guitarSongs()
     .filter((s) => !p.songs[s.id])
     .sort((a, b) => a.spec.level - b.spec.level)
@@ -138,6 +141,8 @@ export default function GuitarHome({ dash }: { dash: ReactNode }) {
           <span className="tiny muted">Cifra, batida e o app tocando junto</span>
         </button>
       </div>
+
+      {!firstTime && !listCifras(p).length && <CifraInvite />}
 
       {recent.length > 0 && (
         <>

@@ -69,9 +69,73 @@ export const CHORDS: Record<string, ChordShape[]> = {
   Bm: [S('x24432', '-13421', 1, undefined, { barre: { fret: 2, from: 1, to: 5, finger: 1 }, label: 'pestana' })],
 };
 
+/** Formas abertas que só aparecem em cifras coladas (não entram no dicionário nem na trilha). */
+const EXTRA: Record<string, ChordShape[]> = {
+  Cmaj7: [S('x32000', '-32---', 1, 2)],
+  Dmaj7: [S('xx0222', '---123', 2, 1)],
+  Gmaj7: [S('320002', '32---1', 0, 2)],
+  Dm7: [S('xx0211', '---211', 2, 1, { barre: { fret: 1, from: 4, to: 5, finger: 1 } })],
+  Gsus4: [S('3x0013', '3---14', 0, 2)],
+  Csus4: [S('x33011', '-34-11', 1, 2, { barre: { fret: 1, from: 4, to: 5, finger: 1 } })],
+  D5: [S('xx023x', '---13-', 2)],
+};
+
+/** Formas móveis (casa 0 = pestana solta): deslizam pelo braço e servem para qualquer tom. */
+const MOVABLE: Record<string, { root6?: [string, string]; root5?: [string, string] }> = {
+  '': { root6: ['022100', '134211'], root5: ['x02220', '-12341'] },
+  m: { root6: ['022000', '134111'], root5: ['x02210', '-13421'] },
+  '7': { root6: ['020100', '131211'], root5: ['x02020', '-13141'] },
+  m7: { root6: ['020000', '131111'], root5: ['x02010', '-13121'] },
+  maj7: { root6: ['021100', '142311'], root5: ['x02120', '-13241'] },
+  sus4: { root6: ['022200', '123411'], root5: ['x02230', '-12341'] },
+  sus2: { root6: ['024xxx', '134---'], root5: ['x02200', '-13411'] },
+  dim: { root6: ['0120xx', '1231--'], root5: ['x0121x', '-1243-'] },
+  '5': { root6: ['022xxx', '134---'], root5: ['x022xx', '-134--'] },
+};
+
+const made = new Map<string, ChordShape[]>();
+
+/** Monta a forma de um acorde fora do dicionário, com a pestana mais perto do começo do braço. */
+function movableShape(name: string): ChordShape[] | undefined {
+  const c = parseChord(name);
+  const m = c && c.bass === undefined ? MOVABLE[c.suffix] : undefined;
+  if (!c || !m) return undefined;
+  const at6 = m.root6 ? (c.root - 4 + 12) % 12 : 99;
+  const at5 = m.root5 ? (c.root - 9 + 12) % 12 : 99;
+  const six = at6 <= at5;
+  const at = six ? at6 : at5;
+  const [frets, fingers] = (six ? m.root6 : m.root5)!;
+  const base = S(frets, fingers, six ? 0 : 1);
+  if (at === 0) {
+    // na 1ª posição não há pestana: cada dedo "desce" um número
+    return [{ ...base, fingers: base.fingers.map((f) => (f && f > 1 ? f - 1 : null)) }];
+  }
+  const first = base.frets.map((f, i) => (f === 0 ? i : -1)).filter((i) => i >= 0);
+  const barre = first.length > 1 ? { fret: at, from: first[0], to: first[first.length - 1], finger: 1 } : undefined;
+  return [{ ...base, frets: base.frets.map((f) => (f === null ? null : f + at)), barre, label: barre ? 'pestana' : undefined }];
+}
+
+/** Todas as formas de um acorde: dicionário, formas abertas extras ou uma forma móvel. */
+export function chordShapes(name: string): ChordShape[] | undefined {
+  if (Object.hasOwn(CHORDS, name)) return CHORDS[name];
+  if (Object.hasOwn(EXTRA, name)) return EXTRA[name];
+  if (!made.has(name)) {
+    const s = movableShape(name);
+    if (!s) return undefined;
+    made.set(name, s);
+  }
+  return made.get(name);
+}
+
 export function chordShape(name: string, variant = 0): ChordShape | undefined {
-  const list = CHORDS[name];
+  const list = chordShapes(name);
   return list?.[Math.min(variant, list.length - 1)];
+}
+
+/** Dificuldade da forma para quem começa: 0 aberta, 1 pestana pequena, 2 pestana. */
+export function chordDifficulty(name: string): number {
+  const b = chordShape(name)?.barre;
+  return !b ? 0 : b.to - b.from <= 1 ? 1 : 2;
 }
 
 /** Notas (MIDI) que soam em cada corda; null nas cordas que não são tocadas. */
@@ -143,6 +207,7 @@ export function chordPitchClasses(sym: string): number[] {
   if (/^m7b5|^ø/.test(s)) iv = [0, 3, 6, 10];
   else if (/^(dim|°|º)/.test(s)) iv = [0, 3, 6];
   else if (/^(aug|\+)/.test(s)) iv = [0, 4, 8];
+  else if (/^5$/.test(s)) iv = [0, 7];
   else if (/^sus2/.test(s)) iv = [0, 2, 7];
   else if (/^sus/.test(s)) iv = [0, 5, 7];
   else if (/^m(?!aj)/.test(s) || /^min/.test(s) || /^-/.test(s)) iv = [0, 3, 7];
@@ -170,6 +235,8 @@ export function chordLongName(sym: string): string {
   else if (/^sus4/.test(s)) q = ' com quarta suspensa';
   else if (/^sus2/.test(s)) q = ' com segunda suspensa';
   else if (/add9/.test(s)) q = ' com nona';
+  else if (/^(dim|°|º)/.test(s)) q = ' diminuto';
+  else if (/^5$/.test(s)) q = ' com quinta (sem a terça)';
   const bass = c.bassName ? ` com baixo em ${PT[c.bassName[0]]}${c.bassName[1] === '#' ? ' sustenido' : c.bassName[1] === 'b' ? ' bemol' : ''}` : '';
   return `${PT[c.rootName[0]]}${acc}${q}${bass}`;
 }

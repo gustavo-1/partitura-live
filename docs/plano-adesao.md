@@ -71,7 +71,7 @@ Esforço: P = pequeno (até 1 dia), M = médio (alguns dias), G = grande.
 
 ### Fase B: tornar útil no dia a dia (repertório e propósito)
 
-7. **Trilha "Toque músicas que você conhece" com cifra (M a G).** A maior parte da música popular se toca com 4 acordes. Sequências de acordes não têm proteção de direito autoral (letra e melodia têm). Então:
+7. **Trilha "Toque músicas que você conhece" com cifra (M a G).** *(Colar a cifra: feito, no violão e no teclado.)* A maior parte da música popular se toca com 4 acordes. Sequências de acordes não têm proteção de direito autoral (letra e melodia têm). Então:
    - **Violão:** a pessoa cola uma cifra (de qualquer site) ou digita só os acordes. O app lê os acordes (sem guardar a letra no catálogo público) e a pessoa toca junto com a gravação original no YouTube ou no Spotify, no tempo dela.
    - **Teclado:** o mesmo, com acordes na mão esquerda e a melodia de ouvido. É assim que a maioria dos adultos toca pop no teclado.
    - Tudo fica na conta da pessoa (privado por padrão), como já acontece com a importação de MIDI.

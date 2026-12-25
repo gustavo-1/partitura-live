@@ -37,6 +37,23 @@ export function dadosDeExemplo(agora = Date.now()): { settings: Partial<Settings
       badges: {},
       flags: {},
       freezes: 1,
+      cifras: {
+        'cifra-exemplo': {
+          id: 'cifra-exemplo',
+          title: 'Minha sequência de exemplo',
+          capo: 0,
+          shift: 0,
+          time: '4/4',
+          tempo: 84,
+          pattern: 't4',
+          sections: [
+            { name: 'Intro', lines: ['G D Em C'] },
+            { name: 'Refrão', lines: ['G D/F# Em C', 'Am D:0.5 D7:0.5 G:2'] },
+          ],
+          createdAt: agora - 2 * 86_400_000,
+          updatedAt: agora - 2 * 86_400_000,
+        },
+      },
       changes: { 'D|A7': { best: 24, n: 3, last: agora - 86_400_000 } },
       updatedAt: agora,
     },
