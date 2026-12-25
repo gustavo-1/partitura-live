@@ -1,0 +1,64 @@
+name: Verificar e publicar
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  PROJETO: partitura-live-2jo
+  SITE: https://partitura-live-2jo.web.app
+
+jobs:
+  verificar:
+    name: Verificar
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Instalar ffmpeg (testes do microfone decodificam as gravações reais do violão)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg
+      - run: npm test
+      - run: npm run build # typecheck + build
+
+  publicar:
+    name: Publicar no Firebase
+    needs: verificar
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency: # uma publicação por vez, sem interromper a que já começou
+      group: producao
+      cancel-in-progress: false
+    environment:
+      name: producao
+      url: ${{ env.SITE }}
+    permissions:
+      contents: read
+      id-token: write # login no Google sem chave guardada
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --global firebase-tools@15.40.0
+      - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: projects/1026466136322/locations/global/workloadIdentityPools/github/providers/repositorio
+          service_account: github-publicar@partitura-live-2jo.iam.gserviceaccount.com
+      - name: Publicar site e regras do banco
+        run: firebase deploy --only firestore:rules,hosting --project "$PROJETO" --non-interactive --message "GitHub ${GITHUB_SHA::7}"
+      - name: Conferir se o site no ar é igual ao da main
+        run: bash scripts/conferir-site.sh dist "$SITE"
