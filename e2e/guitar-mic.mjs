@@ -54,6 +54,10 @@ ok(
   'espera no Dó (um Sol não serve) e diz o que ouviu',
 );
 await shot('wait');
+for (let i = 0; i < 80 && !(await page.isVisible('text=Música completa')); i++) await page.click('button:has-text("Pular")', { timeout: 2000 }).catch(() => {});
+const coach = await page.locator('.coach-card').innerText().catch(() => '');
+ok(/Dó maior \(C\).*mais trabalho/.test(coach) && /Treinar G ↔ C/.test(coach), `comentário do fim: ${coach.replace(/\n/g, ' ')}`);
+await shot('comment');
 
 // ---------- lição de Sol: conferir o acorde inteiro ----------
 await page.goto(BASE + '#/violao/licao/v-3-1');

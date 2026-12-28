@@ -3882,3 +3882,21 @@ a.chip-btn {
 .bad-text {
   color: var(--bad);
 }
+
+/* comentário curto do fim do exercício */
+.coach-card {
+  text-align: left;
+  margin: 10px 0;
+}
+.coach-icon {
+  font-size: 20px;
+  line-height: 1.2;
+}
+.coach-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+}

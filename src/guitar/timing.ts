@@ -100,8 +100,8 @@ export function summarize(js: Judged[]): TimingSummary {
 /** Dicas a partir do resultado (a mais importante primeiro). */
 export function timingTips(s: TimingSummary): string[] {
   const tips: string[] = [];
-  if (s.total && s.miss / s.total > 0.4) tips.push('Muitas batidas não foram ouvidas: chegue mais perto do microfone ou toque um pouco mais forte.');
   if (s.missedUps) tips.push('As batidas para cima faltaram: na volta, encoste de leve nas 3 ou 4 cordas mais finas.');
+  else if (s.total && s.miss / s.total > 0.4) tips.push('Muitas batidas não foram ouvidas: chegue mais perto do microfone ou toque um pouco mais forte.');
   if (s.extra) tips.push('Você tocou onde era só o movimento no ar (·): a mão passa, mas sem encostar nas cordas.');
   const ms = Math.round(Math.abs(s.mean) * 1000);
   if (s.mean < -0.025) tips.push(`Você tende a adiantar (${ms} ms em média): espere o clique, sem pressa.`);

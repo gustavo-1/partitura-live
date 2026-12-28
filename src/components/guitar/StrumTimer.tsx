@@ -19,6 +19,8 @@ import {
   type Judged,
   type TimingSummary,
 } from '../../guitar/timing';
+import { strumSpot } from '../../coach/guitar';
+import { CoachCard } from '../CoachCard';
 import { StrumStrip } from './StrumStrip';
 import { MicLevel } from './MicLevel';
 import { Icon } from '../Icon';
@@ -240,6 +242,8 @@ export function StrumTimer({
   };
 
   const n = pattern.slots.length;
+  // comentário curto: o lugar que falha sempre, ou as duas dicas mais importantes do resumo
+  const comment = summary && (strumSpot(judged, pattern) ?? { topic: 'batida', tone: summary.score >= 0.9 ? ('ok' as const) : ('tip' as const), text: timingTips(summary).slice(0, 2).join(' ') });
   const curSlot = slot >= 0 ? slot % n : -1;
   const curBar = slot >= 0 ? Math.floor(slot / n) : -1;
   const micProblem = state === 'denied' || state === 'unsupported' || state === 'error';
@@ -289,11 +293,7 @@ export function StrumTimer({
           <div className="small muted">
             {summary.early} adiantadas · {summary.late} atrasadas · {summary.miss} não ouvidas{summary.extra ? ` · ${summary.extra} no ar` : ''}
           </div>
-          <ul className="small" style={{ margin: '6px 0 0', paddingLeft: 18 }}>
-            {timingTips(summary).map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
+          {comment && <CoachCard comment={comment} />}
         </div>
       )}
 

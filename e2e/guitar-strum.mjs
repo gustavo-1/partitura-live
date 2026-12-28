@@ -121,7 +121,7 @@ await page
   .catch(() => {});
 const early = await page.locator('.timing-grid .tg.early').count();
 const tips = await page
-  .locator('.guide-card li')
+  .locator('.guide-card .coach-card')
   .allInnerTexts()
   .catch(() => []);
 ok(early >= 14, `batidas adiantadas marcadas (${early} de 16)`);
@@ -144,7 +144,7 @@ const [pOk, pMiss, pExtra] = [await marks('ok'), await marks('miss'), await mark
 // casa a casa (↓ · ↓ ↑ · ↑ ↓ ↑): as batidas nos cliques no tempo, a do "·" no ar, as de cima faltando
 const cells = await page.locator('.timing-grid .tg').evaluateAll((els) => els.map((e) => e.className.replace('tg ', '').replace(' live', '')));
 const at = (slots) => cells.filter((_, i) => slots.includes(i % 8));
-const popTips = (await page.locator('.guide-card li').allInnerTexts().catch(() => [])).join(' ');
+const popTips = (await page.locator('.guide-card .coach-card').allInnerTexts().catch(() => [])).join(' ');
 const beatsOk = at([0, 2, 6]).every((c) => c === 'ok');
 const ghostsExtra = at([4]).every((c) => c === 'extra');
 // tolerância de 2: pelo navegador, raramente o acorde soando passa por uma batida para cima (o teste

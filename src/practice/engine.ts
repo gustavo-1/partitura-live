@@ -40,6 +40,16 @@ export interface EngineStats {
   timing: number[]; // desvios (s) no modo tempo
 }
 
+/** Um erro da passada: nota errada (com o que se ouviu) ou nota que faltou. */
+export interface Mistake {
+  step: number;
+  measure: number;
+  hand: Hand;
+  /** nota esperada, quando não há dúvida de qual era */
+  want?: number;
+  got?: number;
+}
+
 export interface PassResult {
   accuracy: number;
   stats: EngineStats;
@@ -48,6 +58,9 @@ export interface PassResult {
   hands: Hand[];
   loop: [number, number] | null;
   measureErrors: Record<number, number>;
+  mistakes: Mistake[];
+  /** quantas notas cada mão tinha para tocar */
+  handNotes: Record<Hand, number>;
   full: boolean;
 }
 
@@ -69,6 +82,7 @@ export class PracticeEngine {
   ghosts: Ghost[] = [];
   feedback: Feedback | null = null;
   measureErrors: Record<number, number> = {};
+  private mistakes: Mistake[] = [];
   passes: PassResult[] = [];
   onFinish?: (r: PassResult) => void;
   onPass?: (r: PassResult) => void;
@@ -174,6 +188,7 @@ export class PracticeEngine {
     this.stepWrong.clear();
     this.ghosts = [];
     this.measureErrors = {};
+    this.mistakes = [];
     this.evalIndex = 0;
     this.tick = this.startTick - this.preRoll();
     this.scheduledUntil = this.tick;
@@ -313,6 +328,11 @@ export class PracticeEngine {
       hands: [...this.opts.hands],
       loop: this.opts.loop,
       measureErrors: { ...this.measureErrors },
+      mistakes: [...this.mistakes],
+      handNotes: {
+        R: this.steps.reduce((n, st) => n + st.events.filter((e) => e.hand === 'R').length, 0),
+        L: this.steps.reduce((n, st) => n + st.events.filter((e) => e.hand === 'L').length, 0),
+      },
       full: !this.opts.loop,
     };
   }
@@ -453,6 +473,9 @@ export class PracticeEngine {
     this.measureErrors[step.measure] = (this.measureErrors[step.measure] ?? 0) + 1;
     // nota fantasma na pauta mais próxima
     const near = step.events.reduce((a, b) => (Math.abs(b.midi - midi) < Math.abs(a.midi - midi) ? b : a));
+    // só no modo espera, e com uma nota só faltando, dá para saber o que a pessoa queria tocar
+    const left = this.opts.mode === 'wait' ? step.events.filter((e) => !this.stepHit.get(step.index)?.has(e.midi)) : [];
+    this.mistakes.push({ step: step.index, measure: step.measure, hand: near.hand, got: midi, want: left.length === 1 ? left[0].midi : undefined });
     this.ghosts = [
       ...this.ghosts.filter((g) => g.nearElId !== near.elId).slice(-6),
       { id: ++this.ghostId, midi, staff: near.staff, nearElId: near.elId, kind: 'wrong' },
@@ -553,6 +576,7 @@ export class PracticeEngine {
       for (const ev of step.events) {
         if (!this.hitEvents.has(ev)) {
           this.stats.missed++;
+          this.mistakes.push({ step: step.index, measure: step.measure, hand: ev.hand, want: ev.midi });
           this.stats.streak = 0;
           this.measureErrors[step.measure] = (this.measureErrors[step.measure] ?? 0) + 1;
           changed = true;
