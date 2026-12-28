@@ -91,6 +91,7 @@ Esforço: P = pequeno (até 1 dia), M = médio (alguns dias), G = grande.
       - um limite de chamadas por usuário por dia, para ninguém gastar a chave.
     - **Cuidados:** o modelo só vê números e o nome da música, nunca áudio nem dados pessoais. Ele precisa ser instruído a não inventar o que não está nos dados. E o app continua funcionando sem isso (offline, sem conta).
     - **Por que vale:** feedback específico e acionável é o que mais melhora a prática deliberada (Duke, Simmons & Cash, 2009). O app já gera os dados; falta a parte de transformar números em orientação. Um texto feito por regras pode cobrir o básico antes, de graça; o Haiku entra para variar a linguagem e juntar vários sinais numa dica só.
+    - **Primeira etapa feita, sem IA e sem custo:** comentário curto por regras (`src/coach/`), no fim das músicas do piano, do "Acorde a acorde", do minuto de trocas, da batida no tempo e do "Tocar junto". Uma observação por vez e, quando dá, um botão com o próximo passo. O Haiku só entra se as frases ficarem repetitivas, e depois de combinar o custo.
     - **Mais tarde:** um "plano da semana" gerado do mesmo jeito: o que revisar, que música tentar, quanto tempo.
 
 ### Fase D: social leve (já há amigos e chat)

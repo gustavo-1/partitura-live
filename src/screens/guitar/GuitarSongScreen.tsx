@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { markPracticeActive, usePracticeTime } from '../../lib/usePracticeTime';
+import { CoachCard } from '../../components/CoachCard';
 import { hardestChange, isCifraId } from '../../guitar/cifra';
 import { anyGuitarSong } from '../../state/cifras';
 import { GuitarEngine, type GuitarMode } from '../../guitar/engine';
@@ -204,7 +205,7 @@ export function SongPanel({
 
       {mode === 'chords' ? (
         <Suspense fallback={<div className="card flat">Carregando…</div>}>
-          <ChordWait song={song} onDone={(acc) => onFinishRef.current?.('chords', acc)} />
+          <ChordWait song={song} embedded={embedded} onDone={(acc) => onFinishRef.current?.('chords', acc)} />
         </Suspense>
       ) : mode === 'wait' ? (
         <TabWait
@@ -286,6 +287,7 @@ export function SongPanel({
               mode={finished}
               tempo={engine.opts.tempo}
               recorded={!!recorder.recording}
+              embedded={embedded}
               onAgain={() => void toggle()}
               onRated={(acc) => onFinishRef.current?.(finished, acc)}
             />
@@ -376,6 +378,7 @@ function Finish({
   mode,
   tempo,
   recorded,
+  embedded,
   onAgain,
   onRated,
 }: {
@@ -383,11 +386,13 @@ function Finish({
   mode: 'listen' | 'along' | 'wait' | 'chords';
   tempo: number;
   recorded?: boolean;
+  embedded?: boolean;
   onAgain: () => void;
   onRated?: (acc: number) => void;
 }) {
   const [rated, setRated] = useState(false);
   const [checked, setChecked] = useState<boolean[]>(CHECKS.map(() => false));
+  const pair = useMemo(() => hardestChange(song.bars.flatMap((b) => b.changes.map((c) => c.chord))), [song]);
   const n = checked.filter(Boolean).length;
   const touched = checked.some(Boolean);
   // sugestão a partir do que foi marcado: tudo = consegui; metade ou mais = quase
@@ -441,13 +446,25 @@ function Finish({
             </button>
           </div>
           {touched && n < CHECKS.length && (
-            <p className="tiny muted" style={{ margin: 0 }}>
-              {!checked[1] || !checked[2]
-                ? 'Trocas e batida: diminua o bpm até a mão direita não parar, e treine a troca mais difícil no minuto de trocas.'
-                : !checked[0]
-                  ? 'Acordes sujos: confira o acorde corda por corda (“Acorde a acorde” ou no dicionário de acordes).'
-                  : 'Toque em trechos: clique num compasso da cifra para começar dali.'}
-            </p>
+            <CoachCard
+              comment={{
+                topic: 'autoavaliacao',
+                tone: 'tip',
+                text: !checked[1]
+                  ? `Se a troca atrasa, diminua o bpm até a mão direita não parar.${pair ? ` A troca mais difícil desta música é ${pair[0]} ↔ ${pair[1]}: treine só ela.` : ''}`
+                  : !checked[2]
+                    ? 'Se a mão direita para, diminua o bpm e continue a batida mesmo que o acorde saia errado.'
+                    : !checked[0]
+                      ? 'Acordes sujos: confira o acorde corda por corda (“Acorde a acorde” ou no dicionário de acordes).'
+                      : 'Toque em trechos: clique num compasso da cifra para começar dali.',
+              }}
+            >
+              {!checked[1] && pair && !embedded && (
+                <button className="btn sm" onClick={() => navigate('/treino/trocas?par=' + encodeURIComponent(pair.join(',')))}>
+                  Treinar {pair[0]} ↔ {pair[1]}
+                </button>
+              )}
+            </CoachCard>
           )}
         </>
       )}

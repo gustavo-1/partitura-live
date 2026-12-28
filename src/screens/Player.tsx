@@ -22,6 +22,8 @@ import { normalizeRange } from '../components/keyboardLayout';
 import { account } from '../lib/account';
 import { sendChallenge, social } from '../lib/social';
 import { sendChatResult } from '../lib/chat';
+import { CoachCard } from '../components/CoachCard';
+import { pianoComment, type PianoAction } from '../coach/piano';
 import { Confetti } from '../components/Celebration';
 import { FriendPicker } from '../components/FriendPicker';
 
@@ -602,6 +604,18 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
               engine.setOptions({ loop: [ms[0], ms[ms.length - 1]], repeat: true, mode: 'wait', tempoFactor: Math.min(opts.tempoFactor, 0.7) });
               resetFocus();
             }}
+            onAction={
+              // numa etapa do plano ou numa lição, mudar mão, modo ou andamento contaria como outra coisa
+              stepKey || lessonReturn
+                ? null
+                : (a) => {
+                    setResult(null);
+                    if (a.kind === 'hand') engine.setOptions({ hands: [a.hand] });
+                    else if (a.kind === 'mode') engine.setOptions({ mode: a.mode });
+                    else if (a.kind === 'tempo') engine.setOptions({ tempoFactor: a.factor });
+                    engine.restart();
+                  }
+            }
             next={
               nextStep && (result.mode === 'listen' || result.accuracy >= (planStep?.target ?? 0.8))
                 ? { label: nextStep.title, href: stepUrl(song.id, nextStep) }
@@ -622,6 +636,7 @@ function ResultView({
   song,
   onRetry,
   onPracticeMeasures,
+  onAction,
   next,
   planHref,
   lessonReturn,
@@ -631,6 +646,7 @@ function ResultView({
   song: Song;
   onRetry: () => void;
   onPracticeMeasures: (ms: number[]) => void;
+  onAction: ((a: Exclude<PianoAction, { kind: 'measures' }>) => void) | null;
   next: { label: string; href: string } | null;
   planHref: string | null;
   lessonReturn: string | null;
@@ -644,11 +660,9 @@ function ResultView({
   const canSocial = acc.status === 'signed-in' && result.mode !== 'listen' && complete;
   const beat = challenge && complete ? result.accuracy > challenge.score : false;
   const stars = result.mode === 'listen' ? 3 : starsFor(result.accuracy);
-  const worst = Object.entries(result.measureErrors)
-    .sort((a, b) => b[1] - a[1])
-    .slice(0, 3)
-    .map(([m]) => Number(m))
-    .sort((a, b) => a - b);
+  const st = useStore(settings);
+  const comment = pianoComment(result, { naming: st.naming, keySig: song.keySig });
+  const action = comment?.action;
   const timing = result.stats.timing;
   const avgDev = timing.length ? timing.reduce((a, b) => a + b, 0) / timing.length : 0;
   const msg =
@@ -671,7 +685,7 @@ function ResultView({
           {result.mode === 'wait'
             ? `${result.stats.clean} de ${result.stats.steps} acertadas de primeira · ${result.stats.wrong} notas erradas`
             : `${result.stats.hits} notas certas · ${result.stats.missed} perdidas · ${result.stats.wrong} erradas`}
-          {result.mode === 'tempo' && timing.length > 3 && (
+          {result.mode === 'tempo' && timing.length > 3 && comment?.topic !== 'ritmo' && (
             <>
               <br />
               {Math.abs(avgDev) < 0.04
@@ -685,17 +699,21 @@ function ResultView({
           Melhor sequência: {result.stats.bestStreak}
         </p>
       )}
-      {worst.length > 0 && result.accuracy < 0.95 && (
-        <div className="banner small" style={{ textAlign: 'left', margin: '10px 0' }}>
-          <Icon name="target" size={18} />
-          <div style={{ flex: 1 }}>
-            Compassos com mais erros: <b>{worst.map((m) => m + 1).join(', ')}</b>. Isole esse trecho, vá mais devagar e repita até sair 3 vezes
-            seguidas sem erro — é o que fazem os pianistas que mais evoluem.
-          </div>
-          <button className="btn sm" onClick={() => onPracticeMeasures(worst)}>
-            Praticar
-          </button>
-        </div>
+      {comment && (
+        <CoachCard comment={comment}>
+          {action?.kind === 'measures' ? (
+            <button className="btn sm" onClick={() => onPracticeMeasures(action.measures)}>
+              {action.label}
+            </button>
+          ) : (
+            action &&
+            onAction && (
+              <button className="btn sm" onClick={() => onAction(action)}>
+                {action.label}
+              </button>
+            )
+          )}
+        </CoachCard>
       )}
       {challenge && result.mode !== 'listen' && (
         <div className={'banner small' + (beat ? '' : ' warn')} style={{ textAlign: 'left', margin: '10px 0' }}>

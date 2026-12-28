@@ -10,6 +10,8 @@ import { strumChord, arpeggiateChord, playNoteNow } from '../../guitar/play';
 import { usePitch } from '../../guitar/usePitch';
 import { holdChordCheck, useChordCheck } from '../../guitar/useChordCheck';
 import { quietHint, wrongHint } from '../../guitar/chordHints';
+import { changesComment, type Change } from '../../coach/guitar';
+import { CoachCard } from '../../components/CoachCard';
 import { MicLevel } from '../../components/guitar/MicLevel';
 import { StrumTimer } from '../../components/guitar/StrumTimer';
 import { preloadGuitar } from '../../audio/guitar';
@@ -410,12 +412,27 @@ export function ChangesAct({ activity, onComplete }: GActProps<Extract<GActivity
   const [result, setResult] = useState<{ count: number; prev: number } | null>(null);
   const countRef = useRef(0);
   countRef.current = count;
+  // cada troca (para que lado e quanto levou), para o comentário do fim
+  const log = useRef<Change[]>([]);
+  const last = useRef<number | null>(null);
+  const t0Ref = useRef(0);
+  /** `fix`: correção à mão enquanto o app conta — vale a troca, mas não o tempo dela. */
+  const addChange = (quiet: number[] = [], fix = false) => {
+    const now = performance.now() / 1000;
+    const to = log.current.length % 2 === 0 ? b : a;
+    log.current.push({ to, t: now - t0Ref.current, gap: fix || last.current === null ? null : now - last.current, quiet });
+    last.current = fix ? null : now;
+    setCount((c) => c + 1);
+  };
   // o pai pode re-renderizar (ex.: tempo de prática salvo) com outro onComplete: não pode reiniciar o relógio
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
   useEffect(() => {
     if (phase !== 'run') return;
     const t0 = performance.now();
+    t0Ref.current = t0 / 1000;
+    log.current = [];
+    last.current = null;
     const id = window.setInterval(() => {
       const l = Math.max(0, seconds - Math.floor((performance.now() - t0) / 1000));
       setLeft(l);
@@ -434,12 +451,13 @@ export function ChangesAct({ activity, onComplete }: GActProps<Extract<GActivity
     const key = (e: KeyboardEvent) => {
       if (e.code === 'Space' || e.code === 'Enter') {
         e.preventDefault();
-        setCount((c) => c + 1);
+        addChange([], byMic);
       }
     };
     window.addEventListener('keydown', key);
     return () => window.removeEventListener('keydown', key);
-  }, [phase]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase, byMic]);
   // dedos que não mudam de lugar (mesma corda e casa nos dois acordes)
   const sa = chordShape(a)!;
   const sb = chordShape(b)!;
@@ -450,11 +468,12 @@ export function ChangesAct({ activity, onComplete }: GActProps<Extract<GActivity
     onCheck: (c) => {
       if (c.ok) {
         setWrong(null);
-        setCount((n) => n + 1);
+        addChange(c.quiet);
       } else if (c.confident && c.heard === (target === a ? b : a)) setWrong(`Ainda ${c.heard}: troque para ${target}.`);
       else setWrong(`Não soou como ${target}.`);
     },
   });
+  const comment = result && changesComment(a, b, log.current, result.count, seconds, byMic);
   return (
     <div className="stack">
       <h2 style={{ margin: 0 }}>
@@ -514,13 +533,13 @@ export function ChangesAct({ activity, onComplete }: GActProps<Extract<GActivity
                   ? 'Sem microfone: conte no botão abaixo.'
                   : (wrong ?? 'Troque e dê uma batida.')}
               </span>
-              <button className="btn sm ghost" onClick={() => setCount((c) => c + 1)}>
+              <button className="btn sm ghost" onClick={() => addChange([], true)}>
                 +1 (se o app não ouvir)
               </button>
             </>
           ) : (
             <>
-              <button className="btn primary changes-tap" onClick={() => setCount((c) => c + 1)}>
+              <button className="btn primary changes-tap" onClick={() => addChange()}>
                 Troquei! <b>{count}</b>
               </button>
               <span className="small muted">Agora: {target}</span>
@@ -533,7 +552,8 @@ export function ChangesAct({ activity, onComplete }: GActProps<Extract<GActivity
           <b>
             {result.count} trocas em {seconds}s{result.count > result.prev && result.prev > 0 ? ' — novo recorde! 🎉' : ''}
           </b>
-          <p className="small muted" style={{ marginBottom: 0 }}>
+          {comment && <CoachCard comment={comment} />}
+          <p className="small muted" style={{ marginBottom: 0 }} hidden={result.count === 0}>
             {result.count < 20
               ? 'Ótimo começo. Com 30 trocas por minuto, a troca já cabe numa música lenta. Repetir este minuto em dias diferentes faz o número subir.'
               : result.count < 40

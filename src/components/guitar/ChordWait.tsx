@@ -6,6 +6,9 @@ import { holdChordCheck, useChordCheck } from '../../guitar/useChordCheck';
 import { quietHint, wrongHint } from '../../guitar/chordHints';
 import { resumeAudio } from '../../audio/context';
 import { bumpDay, recordSong } from '../../state/progress';
+import { chordsComment, type ChordTry } from '../../coach/guitar';
+import { navigate } from '../../lib/router';
+import { CoachCard } from '../CoachCard';
 import { ChordDiagram, type StringState } from './ChordDiagram';
 import { CifraView } from './CifraView';
 import { MicLevel } from './MicLevel';
@@ -29,7 +32,7 @@ export function chordSteps(song: GuitarSong): ChordStep[] {
  * esse acorde pelo microfone. Sem pressa de andamento — primeiro acertar as formas e as
  * trocas, depois tocar no tempo (prática em blocos antes da prática no tempo).
  */
-export function ChordWait({ song, onDone }: { song: GuitarSong; onDone: (acc: number) => void }) {
+export function ChordWait({ song, embedded, onDone }: { song: GuitarSong; embedded?: boolean; onDone: (acc: number) => void }) {
   const steps = useMemo(() => chordSteps(song), [song]);
   const [idx, setIdx] = useState(0);
   const [msg, setMsg] = useState<{ text: string; tone: '' | 'ok' | 'bad' } | null>(null);
@@ -37,8 +40,13 @@ export function ChordWait({ song, onDone }: { song: GuitarSong; onDone: (acc: nu
   const [result, setResult] = useState<{ first: number; total: number } | null>(null);
   const missed = useRef(new Set<number>());
   const skipped = useRef(new Set<number>());
+  // o que aconteceu em cada acorde, para o comentário do fim
+  const tries = useRef(new Map<number, ChordTry>());
+  const cur0 = useRef({ since: performance.now(), clean: false, misses: 0 });
+  const startStep = (clean: boolean) => (cur0.current = { since: performance.now(), clean, misses: 0 });
   const idxRef = useRef(0);
   idxRef.current = idx;
+  const comment = result && chordsComment([...tries.current.values()]);
   const cur = steps[idx];
   const next = steps[idx + 1];
   const onDoneRef = useRef(onDone);
@@ -63,9 +71,19 @@ export function ChordWait({ song, onDone }: { song: GuitarSong; onDone: (acc: nu
         const hint = quietHint(c.chord, c.quiet);
         setMsg(hint ? { text: `${c.chord} ✓ — ${hint}`, tone: 'ok' } : { text: `${c.chord} ✓`, tone: 'ok' });
         setStates(undefined);
+        const s = cur0.current;
+        tries.current.set(i, {
+          chord: c.chord,
+          from: s.clean ? steps[i - 1].chord : null,
+          seconds: s.clean ? (performance.now() - s.since) / 1000 : null,
+          misses: s.misses,
+          quiet: c.quiet,
+        });
+        startStep(true);
         setIdx(i + 1);
       } else {
         missed.current.add(i);
+        if (c.confident) cur0.current.misses++;
         setMsg({ text: wrongHint(c), tone: 'bad' });
       }
     },
@@ -74,6 +92,8 @@ export function ChordWait({ song, onDone }: { song: GuitarSong; onDone: (acc: nu
   const restart = () => {
     missed.current.clear();
     skipped.current.clear();
+    tries.current.clear();
+    startStep(false);
     setResult(null);
     setMsg(null);
     setIdx(0);
@@ -119,6 +139,7 @@ export function ChordWait({ song, onDone }: { song: GuitarSong; onDone: (acc: nu
                 className="btn sm"
                 onClick={async () => {
                   await resumeAudio();
+                  cur0.current.clean = false; // parou para ouvir: o tempo desta troca não vale
                   holdChordCheck(2.5);
                   void strumChord(cur.chord);
                 }}
@@ -129,6 +150,11 @@ export function ChordWait({ song, onDone }: { song: GuitarSong; onDone: (acc: nu
                 className="btn sm ghost"
                 onClick={() => {
                   skipped.current.add(idx);
+                  // tentou e desistiu: conta como acorde difícil; pulou sem tentar: não diz nada
+                  const { misses, clean } = cur0.current;
+                  if (misses) tries.current.set(idx, { chord: cur.chord, from: clean ? steps[idx - 1].chord : null, seconds: null, misses, quiet: [] });
+                  else tries.current.delete(idx);
+                  startStep(false);
                   setMsg(null);
                   setIdx(idx + 1);
                 }}
@@ -145,7 +171,16 @@ export function ChordWait({ song, onDone }: { song: GuitarSong; onDone: (acc: nu
             <p className="small" style={{ margin: 0 }}>
               Acertou de primeira {result.first} de {result.total} acordes.
             </p>
-            <p className="small muted" style={{ margin: 0 }}>
+            {comment && (
+              <CoachCard comment={comment}>
+                {comment.pair && !embedded && (
+                  <button className="btn sm" onClick={() => navigate('/treino/trocas?par=' + encodeURIComponent(comment.pair!.join(',')))}>
+                    Treinar {comment.pair[0]} ↔ {comment.pair[1]}
+                  </button>
+                )}
+              </CoachCard>
+            )}
+            <p className="small muted" style={{ margin: 0 }} hidden={!!comment}>
               {result.first === result.total
                 ? 'Formas e trocas no lugar. Agora experimente “Tocar junto”, começando devagar.'
                 : 'Repita as trocas que pediram mais de uma tentativa no “Minuto de trocas”, depois toque a música de novo.'}
@@ -164,10 +199,13 @@ export function ChordWait({ song, onDone }: { song: GuitarSong; onDone: (acc: nu
           if (i >= 0) {
             setMsg(null);
             setResult(null);
+            for (let k = idx; k < i; k++) skipped.current.add(k); // o que foi pulado não conta como acerto
+            startStep(false);
             setIdx(i);
           }
         }}
         onChord={(c) => {
+          cur0.current.clean = false;
           holdChordCheck(2.5);
           void strumChord(c);
         }}

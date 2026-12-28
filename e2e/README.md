@@ -16,6 +16,7 @@ node e2e/guitar.mjs        # violão: seletor, missões, música com batida e ci
 node e2e/guitar-mic.mjs    # violão pelo microfone: "Acorde a acorde", conferir o acorde na lição, trocas contadas, gravar no "Tocar junto" e autoavaliação
 node e2e/guitar-strum.mjs  # batida no tempo: medida do atraso, no tempo / adiantado, batidas para cima faltando e batidas "no ar"
 node e2e/guitar-review.mjs # revisão espaçada do violão: acorde de memória aprovado e reprovado pelo microfone, caixas de Leitner, "Tudo em dia"
+node e2e/coach.mjs         # comentário do fim do exercício: piano (nota trocada, próximo passo) e minuto de trocas (lado mais lento)
 node e2e/cifra.mjs         # colar uma cifra: achar acordes, capotraste, editar, tocar no violão, partitura no piano, apagar; a letra não fica guardada
 ```
 
