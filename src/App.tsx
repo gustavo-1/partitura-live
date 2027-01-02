@@ -119,7 +119,7 @@ export function App() {
       full = true;
       break;
     case 'treino':
-      if (second === 'leitura') page = <NoteDrill query={route.query} />;
+      if (second === 'leitura') page = <NoteDrill key={route.query.toString()} query={route.query} />;
       else if (second === 'notas-guia') page = <NoteMap query={route.query} />;
       else if (second === 'ritmo') page = <RhythmDrill />;
       else if (second === 'detector') page = <DetectorScreen />;

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { getSong, listImported, saveImported } from '../data/library';
 import { IMPORT_VERSION, type Song } from '../music/types';
 import { studyPlan, stepUrl } from '../practice/plan';
@@ -9,7 +9,8 @@ import { Score } from '../components/score/Score';
 import { Icon, LevelDots } from '../components/Icon';
 import { ProgressBar } from '../components/ui';
 import { back, navigate } from '../lib/router';
-import { handsInSong, tempoRange } from '../music/timeline';
+import { buildEvents, handsInSong, tempoRange } from '../music/timeline';
+import { drillUrl, readUrl, songNotes } from '../practice/reading';
 import { CompareButtons, FidelityLine } from '../components/Fidelity';
 import { b64ToBuffer } from '../lib/b64';
 import { updateSharedSong } from '../lib/community';
@@ -52,6 +53,13 @@ function SongDetailInner({ song, onReplace }: { song: Song; onReplace: (s: Song)
   );
   const nextIdx = plan.steps.findIndex((s) => !doneKeys.has(s.key));
   const hands = handsInSong(song);
+  const readSets = useMemo(() => {
+    const evs = buildEvents(song);
+    return handsInSong(song).flatMap((hand) => {
+      const s = songNotes(song, evs, hand);
+      return s ? [{ hand, ...s }] : [];
+    });
+  }, [song]);
   const pct = doneKeys.size / plan.steps.length;
   const [tLo, tHi] = tempoRange(song);
   // músicas importadas por você (no aparelho/conta) podem ser reconvertidas a partir do arquivo original
@@ -159,6 +167,26 @@ function SongDetailInner({ song, onReplace }: { song: Song; onReplace: (s: Song)
           </p>
         )}
       </div>
+
+      {readSets.length > 0 && (
+        <div className="card read-card">
+          <b>Aprender a ler esta partitura</b>
+          <p className="small muted">
+            Primeiro treine as notas que mais aparecem. Depois toque lendo: o app só ajuda quando você trava, e mostra de onde partir antes de dar a
+            resposta.
+          </p>
+          <div className="row">
+            {readSets.map((r) => (
+              <button key={r.hand} className="btn" onClick={() => navigate(drillUrl(song.id, r.clef, r.notes, r.hand))}>
+                1. Treinar notas{readSets.length > 1 ? (r.hand === 'R' ? ' (mão direita)' : ' (mão esquerda)') : ''}
+              </button>
+            ))}
+            <button className="btn primary" onClick={() => navigate(readUrl(song.id, readSets[0].hand))}>
+              <Icon name="sheet" /> 2. Tocar lendo
+            </button>
+          </div>
+        </div>
+      )}
 
       {isCifraId(song.id) && getCifra(song.id) && (
         <>
