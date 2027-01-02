@@ -1380,8 +1380,12 @@ kbd {
     padding: 6px 8px;
     gap: 6px;
   }
+  /* título, microfone e opções em cima; modos e visão embaixo */
+  .player-top .seg {
+    order: 1;
+  }
   .player-top .seg button {
-    padding: 6px 9px;
+    padding: 6px 7px;
     font-size: 13px;
   }
   .player-controls {
@@ -2625,6 +2629,62 @@ kbd {
   justify-content: center;
   color: var(--muted);
   margin: 4px 12px;
+}
+
+/* ===== Player: ler a partitura ===== */
+.read-panel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 620px;
+  margin: 0 auto;
+  padding: 6px 12px;
+  /* altura fixa: a partitura não pula quando a dica aparece */
+  min-height: 148px;
+}
+@media (max-height: 700px) {
+  .read-panel {
+    min-height: 124px;
+    padding-block: 2px;
+  }
+  .read-panel .read-text {
+    font-size: 14px;
+    line-height: 1.25;
+  }
+}
+.read-staff {
+  flex: none;
+}
+.read-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.read-text .btn {
+  margin-top: 8px;
+  min-height: 44px;
+}
+.read-chord {
+  font-size: 14px;
+  color: var(--muted);
+}
+.read-result {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  text-align: left;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+}
+.read-card {
+  margin-top: 12px;
+}
+.read-card p {
+  margin: 4px 0 10px;
 }
 
 /* ===== Método ===== */

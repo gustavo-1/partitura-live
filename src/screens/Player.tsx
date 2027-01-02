@@ -14,6 +14,7 @@ import { Waterfall, type FallingNote, type FallState } from '../components/Water
 import { Icon, Stars } from '../components/Icon';
 import { BpmInput, BPM_MAX, BPM_MIN } from '../components/BpmInput';
 import { MicButton, MicHelp, Seg, Sheet, Toggle } from '../components/ui';
+import { midiName } from '../music/theory';
 import { useStore } from '../lib/store';
 import { back, navigate } from '../lib/router';
 import { keyboardRange, settings } from '../state/settings';
@@ -24,6 +25,8 @@ import { sendChallenge, social } from '../lib/social';
 import { sendChatResult } from '../lib/chat';
 import { CoachCard } from '../components/CoachCard';
 import { pianoComment, type PianoAction } from '../coach/piano';
+import { ReadPanel, readKeyMarks, useReading } from '../components/ReadPanel';
+import { drillUrl, summarize, type ReadEntry, type ReadSummary } from '../practice/reading';
 import { Confetti } from '../components/Celebration';
 import { FriendPicker } from '../components/FriendPicker';
 
@@ -103,6 +106,10 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
   useSyncExternalStore(input.subscribe, input.getVersion);
 
   const [view, setView] = useState<View>(() => (query.get('view') as View) || (localStorage.getItem('pl.view') as View) || 'sheet');
+  // "Ler": modo espera só com a partitura; a ajuda aparece em etapas quando a pessoa trava
+  const [reading, setReading] = useState(query.get('ler') === '1');
+  const readLog = useRef<ReadEntry[]>([]);
+  const [readSum, setReadSum] = useState<ReadSummary | null>(null);
   const [showOpts, setShowOpts] = useState(false);
   const [result, setResult] = useState<PassResult | null>(null);
   const [selecting, setSelecting] = useState<number | null | 'start'>(null);
@@ -126,6 +133,13 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
   useEffect(() => {
     engine.opts.naming = st.naming;
   }, [engine, st.naming]);
+
+  const readingOn = reading && engine.opts.mode === 'wait';
+  useEffect(() => {
+    engine.opts.hideAnswer = readingOn;
+    readLog.current = [];
+  }, [engine, readingOn]);
+  const read = useReading(engine, readingOn, st.naming, (e) => readLog.current.push(e));
 
   // entrada -> motor
   useEffect(() => input.on((e) => engine.handleInput(e)), [engine]);
@@ -195,6 +209,8 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
     engine.onFinish = (r) => {
       if (r.mode !== 'listen') recordSong(song.id, stepKey, r.accuracy, Math.round(r.tempoFactor * 100), r.full && r.hands.length === avail.length, song.title);
       else if (stepKey) recordSong(song.id, stepKey, 1, Math.round(r.tempoFactor * 100), false, song.title, { listen: true });
+      setReadSum(readLog.current.length ? summarize(readLog.current) : null);
+      readLog.current = [];
       setResult(r);
     };
     return () => {
@@ -248,7 +264,9 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
   // marcas no teclado
   const keyMarks = new Map<number, KeyMark>();
   const expected = engine.status === 'finished' ? [] : engine.expected();
-  if (st.showKeyHints && !hideHints) {
+  if (readingOn) {
+    if (read) for (const [m, k] of readKeyMarks(read, st.naming)) keyMarks.set(m, k);
+  } else if (st.showKeyHints && !hideHints) {
     for (const e of expected) keyMarks.set(e.midi, { hint: e.hand === 'R' ? 'var(--rh)' : 'var(--lh)', label: e.finger ? String(e.finger) : undefined });
   }
   const expSet = new Set(expected.map((e) => e.midi));
@@ -258,8 +276,9 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
   }
 
   const opts = engine.opts;
-  const setMode = (m: PracticeMode) => {
-    engine.setOptions({ mode: m });
+  const setMode = (m: PracticeMode | 'read') => {
+    setReading(m === 'read');
+    engine.setOptions({ mode: m === 'read' ? 'wait' : m });
     setResult(null);
   };
   const setHands = (h: Hand[]) => {
@@ -309,11 +328,13 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
   const planStep = plan && planIdx >= 0 ? plan.steps[planIdx] : null;
   const nextStep = plan && planIdx >= 0 ? plan.steps[planIdx + 1] : null;
   const fb = engine.feedback;
+  const stepNotes = engine.steps[engine.pending]?.events ?? [];
+  const chordPos = read && stepNotes.length > 1 ? { n: stepNotes.length - expected.length + 1, total: stepNotes.length } : null;
   const scoreView = (
     <div className="player-score">
       <Score
         song={song}
-        options={{ showNames: st.showNoteNames, naming: st.naming }}
+        options={{ showNames: st.showNoteNames && !readingOn, naming: st.naming }}
         marks={engine.marks}
         cursorEls={engine.status === 'idle' && opts.mode !== 'wait' ? null : engine.cursorEls()}
         ghosts={engine.ghosts}
@@ -333,24 +354,27 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
           {song.title}
           {planStep && <div className="tiny muted">Etapa: {planStep.title}</div>}
         </div>
-        <Seg<PracticeMode>
-          value={opts.mode}
+        <Seg<PracticeMode | 'read'>
+          value={readingOn ? 'read' : opts.mode}
           onChange={setMode}
           options={[
+            { value: 'read', label: 'Ler' },
             { value: 'wait', label: 'Espera' },
             { value: 'tempo', label: 'No tempo' },
             { value: 'listen', label: 'Ouvir' },
           ]}
         />
-        <Seg<View>
-          value={view}
-          onChange={setView}
-          options={[
-            { value: 'sheet', label: <Icon name="sheet" size={18} /> },
-            { value: 'both', label: 'Ambos' },
-            { value: 'fall', label: <Icon name="waterfall" size={18} /> },
-          ]}
-        />
+        {!readingOn && (
+          <Seg<View>
+            value={view}
+            onChange={setView}
+            options={[
+              { value: 'sheet', label: <Icon name="sheet" size={18} /> },
+              { value: 'both', label: 'Ambos' },
+              { value: 'fall', label: <Icon name="waterfall" size={18} /> },
+            ]}
+          />
+        )}
         <MicButton compact />
         <button className="btn ghost icon" onClick={() => setShowOpts(true)} aria-label="Opções">
           <Icon name="sliders" />
@@ -374,8 +398,8 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
             </div>
           )}
         </div>
-        {(view === 'sheet' || view === 'both') && scoreView}
-        {(view === 'fall' || view === 'both') && (
+        {(readingOn || view === 'sheet' || view === 'both') && scoreView}
+        {!readingOn && (view === 'fall' || view === 'both') && (
           <div className="player-fall" style={view === 'both' ? { flex: '0 0 38%' } : undefined}>
             <Waterfall
               lo={lo}
@@ -440,7 +464,8 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
             )}
           </div>
         )}
-        {hideHints && st.showKeyHints && (
+        {read && <ReadPanel reading={read} chord={chordPos} />}
+        {hideHints && st.showKeyHints && !readingOn && (
           <div className="hint-off small">
             👀 Sem dicas no teclado: leia a partitura.
             <button className="btn ghost sm" onClick={() => setHideHints(false)}>
@@ -485,15 +510,18 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
               ]}
             />
           )}
-          <div className="row nowrap" style={{ gap: 4 }}>
-            <button className="btn sm icon" aria-label="5 bpm mais devagar" onClick={() => setBpm(-5)}>
-              −
-            </button>
-            <BpmInput bpm={bpm} onSet={setBpmTo} className="chip" />
-            <button className="btn sm icon" aria-label="5 bpm mais rápido" onClick={() => setBpm(5)}>
-              +
-            </button>
-          </div>
+          {/* no "Ler" não há tempo para seguir: menos botões, mais partitura */}
+          {!readingOn && (
+            <div className="row nowrap" style={{ gap: 4 }}>
+              <button className="btn sm icon" aria-label="5 bpm mais devagar" onClick={() => setBpm(-5)}>
+                −
+              </button>
+              <BpmInput bpm={bpm} onSet={setBpmTo} className="chip" />
+              <button className="btn sm icon" aria-label="5 bpm mais rápido" onClick={() => setBpm(5)}>
+                +
+              </button>
+            </div>
+          )}
           {opts.loop ? (
             <span className="chip accent">
               <Icon name="loop" size={14} /> Compassos {opts.loop[0] + 1}–{opts.loop[1] + 1}
@@ -595,6 +623,7 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
           <ResultView
             result={result}
             song={song}
+            reading={readSum}
             onRetry={() => {
               setResult(null);
               engine.restart();
@@ -634,6 +663,7 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
 function ResultView({
   result,
   song,
+  reading,
   onRetry,
   onPracticeMeasures,
   onAction,
@@ -644,6 +674,7 @@ function ResultView({
 }: {
   result: PassResult;
   song: Song;
+  reading: ReadSummary | null;
   onRetry: () => void;
   onPracticeMeasures: (ms: number[]) => void;
   onAction: ((a: Exclude<PianoAction, { kind: 'measures' }>) => void) | null;
@@ -714,6 +745,28 @@ function ResultView({
             )
           )}
         </CoachCard>
+      )}
+      {reading && (
+        <div className="read-result">
+          <b>
+            Leitura: {reading.ok} de {reading.total} {reading.total === 1 ? 'nota' : 'notas'} sem ver a resposta
+          </b>
+          {reading.hard ? (
+            <>
+              <span>
+                Ainda travam na clave de {reading.hard.clef === 'treble' ? 'Sol' : 'Fá'}: {reading.hard.notes.map((m) => midiName(m, st.naming)).join(', ')}.
+              </span>
+              <button
+                className="btn sm"
+                onClick={() => navigate(drillUrl(song.id, reading.hard!.clef, reading.hard!.notes, handsKey(result.hands)))}
+              >
+                Treinar só essas notas
+              </button>
+            </>
+          ) : (
+            <span>Você leu tudo sozinho. Agora tente no tempo.</span>
+          )}
+        </div>
       )}
       {challenge && result.mode !== 'listen' && (
         <div className={'banner small' + (beat ? '' : ' warn')} style={{ textAlign: 'left', margin: '10px 0' }}>

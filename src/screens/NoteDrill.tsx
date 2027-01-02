@@ -6,7 +6,8 @@ import { back, navigate } from '../lib/router';
 import { useStore } from '../lib/store';
 import { progress } from '../state/progress';
 import { settings } from '../state/settings';
-import { midiName, spellMidi, isBlackKey, pitchToVexKey } from '../music/theory';
+import { midiName, parsePitch, spellMidi, isBlackKey, pitchToVexKey } from '../music/theory';
+import { readUrl } from '../practice/reading';
 import { addXp } from '../state/progress';
 import { usePracticeTime } from '../lib/usePracticeTime';
 
@@ -45,11 +46,22 @@ export default function NoteDrill({ query }: { query?: URLSearchParams }) {
   const [range, setRange] = useState<Range>('pos');
   const [answer, setAnswer] = useState<'both' | 'play' | 'name'>('both');
   const [acc, setAcc] = useState(false);
-  const [running, setRunning] = useState(false);
+  // notas escolhidas por uma música ("Ler a partitura"): treina só elas e volta para tocar
+  const songId = query?.get('musica') ?? null;
+  const [chosen] = useState(() =>
+    (query?.get('notas') ?? '').split(',').filter((n) => {
+      const m = parsePitch(n)?.midi;
+      const [lo, hi] = RANGES[query?.get('clave') === 'bass' ? 'bass' : 'treble'].ledger;
+      return m !== undefined && m >= lo && m <= hi;
+    }),
+  );
+  const only = chosen.length > 0;
+  const [running, setRunning] = useState(only);
   const [result, setResult] = useState<number | null>(null);
   const [runId, setRunId] = useState(0);
 
-  const pool = poolFor(clef, range, acc);
+  const pool = only ? chosen : poolFor(clef, range, acc);
+  const count = only ? Math.min(20, Math.max(8, chosen.length * 3)) : 20;
 
   return (
     <div>
@@ -57,7 +69,7 @@ export default function NoteDrill({ query }: { query?: URLSearchParams }) {
         <button className="btn ghost icon" onClick={() => back('/treino')} aria-label="Voltar">
           <Icon name="back" />
         </button>
-        <h1 style={{ flex: 1 }}>Leitura de notas</h1>
+        <h1 style={{ flex: 1 }}>{only ? 'Notas desta música' : 'Leitura de notas'}</h1>
         <MicButton compact />
       </div>
       <MicHelp />
@@ -73,7 +85,36 @@ export default function NoteDrill({ query }: { query?: URLSearchParams }) {
           <Icon name="next" size={18} />
         </button>
       )}
-      {!running ? (
+      {!running && only ? (
+        <div className="card stack">
+          <p style={{ margin: 0 }}>
+            {result !== null ? (
+              <>
+                Você acertou <b>{Math.round(result * 100)}%</b>.{' '}
+                {result >= 0.8 ? 'Agora use essas notas na música, lendo a partitura.' : 'Mais uma rodada ajuda a firmar antes de tocar.'}
+              </>
+            ) : (
+              'Treine as notas desta música antes de tocar.'
+            )}
+          </p>
+          <div className="row">
+            {songId && (
+              <button className={'btn' + (result !== null && result >= 0.8 ? ' primary' : '')} onClick={() => navigate(readUrl(songId, query?.get('mao')))}>
+                <Icon name="play" /> Tocar lendo
+              </button>
+            )}
+            <button
+              className={'btn' + (result !== null && result >= 0.8 ? '' : ' primary')}
+              onClick={() => {
+                setRunning(true);
+                setRunId((x) => x + 1);
+              }}
+            >
+              <Icon name="restart" /> Mais uma rodada
+            </button>
+          </div>
+        </div>
+      ) : !running ? (
         <div className="card">
           <div className="field">
             <span className="label">Clave</span>
@@ -133,8 +174,8 @@ export default function NoteDrill({ query }: { query?: URLSearchParams }) {
             key={runId}
             pool={pool}
             clef={clef}
-            count={20}
-            answer={acc ? 'play' : answer}
+            count={count}
+            answer={acc || only ? 'play' : answer}
             onComplete={(s) => {
               addXp(5 + s * 10);
               setResult(s);
