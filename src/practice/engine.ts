@@ -21,6 +21,8 @@ export interface EngineOptions {
   playOtherHand: boolean;
   autoSpeedUp: boolean;
   naming: NamingStyle;
+  /** modo "Ler": ao errar, diz a direção mas não entrega qual era a nota */
+  hideAnswer?: boolean;
 }
 
 export interface Feedback {
@@ -462,7 +464,10 @@ export class PracticeEngine {
       .map((x) => midiName(x.midi, this.opts.naming, true, this.song.keySig));
     const played = midiName(e.midi, this.opts.naming, true, this.song.keySig);
     const dir = step.events.some((x) => x.midi > e.midi) && !step.events.some((x) => x.midi < e.midi) ? ' (mais agudo →)' : step.events.every((x) => x.midi < e.midi) ? ' (← mais grave)' : '';
-    this.toast('bad', `Você tocou ${played} — procure ${want.join(' + ')}${dir}`);
+    if (this.opts.hideAnswer) {
+      const where = dir.includes('→') ? 'é mais para a direita →' : dir ? '← é mais para a esquerda' : 'ainda não é essa';
+      this.toast('bad', `Você tocou ${played}: ${where}`);
+    } else this.toast('bad', `Você tocou ${played} — procure ${want.join(' + ')}${dir}`);
     this.emit();
   }
 

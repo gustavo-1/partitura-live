@@ -8,6 +8,8 @@ export interface GNote {
   tone?: 'ink' | 'ghost' | 'ok' | 'bad' | 'guide' | 'hint';
   label?: string;
   labelPos?: 'below' | 'right';
+  /** acidente desenhado antes da nota (♯, ♭…) */
+  acc?: string;
 }
 
 interface Props {
@@ -150,6 +152,11 @@ export function GuideStaff({ clef, width, space = 12, notes = [], range, pick, s
         return (
           <g key={i} style={{ pointerEvents: 'none' }}>
             {head(n.x, d, tone, 'h')}
+            {n.acc && (
+              <text x={n.x - S * 1.1} y={y(d) + S * 0.55} textAnchor="end" fontSize={S * 1.9} fill={color[tone]}>
+                {n.acc}
+              </text>
+            )}
             {n.label &&
               (n.labelPos === 'right' ? (
                 <text x={n.x + S * 1.1} y={y(d) + S * 0.35} fontSize={S * 0.95} fill={color[tone]} fontWeight={600} className="guide-halo">
