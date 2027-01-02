@@ -1,7 +1,7 @@
 # Alternativa ao Firebase Hosting: publica no GitHub Pages quando executado manualmente
 # (Actions → Deploy (GitHub Pages) → Run workflow).
 # Antes da primeira vez: Settings → Pages → Build and deployment → Source: "GitHub Actions".
-# A configuração do Firebase vem de .env.production.
+# A configuração do Firebase vem do segredo FIREBASE_CONFIG do repositório.
 name: Deploy (GitHub Pages)
 
 on:
@@ -27,7 +27,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      - run: npm run build && node scripts/conferir-config.mjs dist
+        env:
+          VITE_FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:

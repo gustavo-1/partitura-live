@@ -52,7 +52,10 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - name: Montar o site com a configuração do Firebase
+        run: npm run build && node scripts/conferir-config.mjs dist
+        env:
+          VITE_FIREBASE_CONFIG: ${{ secrets.FIREBASE_CONFIG }}
       - run: npm install --global firebase-tools@15.40.0
       - uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:

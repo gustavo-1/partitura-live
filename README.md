@@ -131,14 +131,14 @@ As regras estão em [`firestore.rules`](firestore.rules) e têm testes automáti
 
 ### Projeto Firebase
 
-Projeto `partitura-live-2jo`, já com app web registrado (configuração pública em `.env.production`) e Firestore em `southamerica-east1` (São Paulo).
+Projeto `partitura-live-2jo`, já com app web registrado (configuração no segredo `FIREBASE_CONFIG` do GitHub) e Firestore em `southamerica-east1` (São Paulo).
 
 **Ative os métodos de login** em https://console.firebase.google.com/project/partitura-live-2jo/authentication/providers :
 
 1. **Google** → Ativar → e-mail de suporte → Salvar.
 2. **E-mail/senha** → Ativar → Salvar.
 
-> A `apiKey` do Firebase para web não é secreta — quem protege os dados são as regras do Firestore. Para usar outro projeto, troque `.firebaserc` e `.env.production` (ou cole a configuração em *Configurações → Avançado*).
+> A `apiKey` do Firebase para web chega ao navegador de quem abre o site; quem protege os dados são as regras do Firestore e as restrições da chave. Ela não fica no repositório. Para usar outro projeto, troque `.firebaserc` e o segredo `FIREBASE_CONFIG` (ou cole a configuração em *Configurações → Avançado*).
 
 ---
 
