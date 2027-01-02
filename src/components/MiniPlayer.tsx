@@ -12,6 +12,7 @@ import { Icon } from './Icon';
 import { useStore } from '../lib/store';
 import { settings } from '../state/settings';
 import { Seg } from './ui';
+import { midiName } from '../music/theory';
 
 interface Props {
   song: Song;
@@ -48,6 +49,7 @@ export function MiniPlayer({ song, hands, loop = null, mode = 'wait', tempoFacto
   doneRef.current = onDone;
 
   useEffect(() => input.on((e) => engine.handleInput(e)), [engine]);
+  useEffect(() => () => engine.dispose(), [engine]);
   useEffect(() => {
     const [lo, hi] = songRange(song);
     void preloadPiano(lo - 2, hi + 2);
@@ -72,9 +74,15 @@ export function MiniPlayer({ song, hands, loop = null, mode = 'wait', tempoFacto
 
   const marks = new Map<number, KeyMark>();
   const expected = engine.status === 'finished' ? [] : engine.expected();
-  if (st.showKeyHints) for (const e of expected) marks.set(e.midi, { hint: e.hand === 'R' ? 'var(--rh)' : 'var(--lh)', label: e.finger ? String(e.finger) : undefined });
+  if (st.showKeyHints || engine.stuck)
+    for (const e of expected)
+      marks.set(e.midi, {
+        hint: e.hand === 'R' ? 'var(--rh)' : 'var(--lh)',
+        label: engine.stuck ? midiName(e.midi, st.naming, false, song.keySig) : e.finger ? String(e.finger) : undefined,
+      });
   const expSet = new Set(expected.map((e) => e.midi));
-  for (const [m] of input.sounding) marks.set(m, { fill: expSet.has(m) || engine.opts.mode === 'listen' ? '#4ade80' : '#f87171' });
+  for (const [m, src] of input.sounding)
+    if (expSet.has(m) || src !== 'mic' || !engine.isGhost(m)) marks.set(m, { fill: expSet.has(m) || engine.opts.mode === 'listen' ? '#4ade80' : '#f87171' });
   const fb = engine.feedback;
 
   return (

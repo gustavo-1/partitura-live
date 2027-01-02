@@ -64,6 +64,20 @@ export interface PassResult {
   full: boolean;
 }
 
+/** dois toques da mesma tecla mais próximos que isto (s), pelo microfone, são o mesmo toque */
+const SAME_ATTACK = 0.13;
+/** notas mais juntas que isto (s) são do mesmo acorde, não de dois passos seguidos */
+const CHORD_SPREAD = 0.05;
+
+/** uma nota longa pode oscilar e parecer tocada de novo por este tempo (s) */
+const STILL_SOUNDING = 1.5;
+/** quanto esperar pela nota certa antes de avisar que a oitava está errada (s) */
+const SUSPECT_HOLD = 0.2;
+/** harmônicos de uma nota certa aparecem junto com o ataque dela (s) */
+const HARMONIC_ECHO = 0.5;
+/** mesma tecla, ou uma é harmônico da outra (o microfone pode confundir) */
+const related = (a: number, b: number) => a === b || isHarmonicOf(a, b) || isHarmonicOf(b, a);
+
 type Status = 'idle' | 'playing' | 'paused' | 'finished';
 
 const emptyStats = (): EngineStats => ({ steps: 0, clean: 0, hits: 0, wrong: 0, missed: 0, streak: 0, bestStreak: 0, timing: [] });
@@ -107,7 +121,11 @@ export class PracticeEngine {
   private metroUntil = 0;
   private ghostId = 0;
   private fbId = 0;
-  private recentOk: { midi: number; time: number }[] = [];
+  /** notas acertadas há pouco; `until`: até quando a nota ainda deve estar soando */
+  private recentOk: { midi: number; time: number; step: number; until: number }[] = [];
+  /** nota que pode ser só um harmônico da certa: vira erro se a certa não aparecer logo */
+  private suspect: { e: NoteEvent; step: number; got: number; at: number } | null = null;
+  private asked = '';
   private evalIndex = 0; // modo tempo: próximo evento a verificar como perdido
 
   constructor(song: Song, opts: EngineOptions) {
@@ -189,6 +207,8 @@ export class PracticeEngine {
     this.ghosts = [];
     this.measureErrors = {};
     this.mistakes = [];
+    this.suspect = null;
+    this.recentOk = [];
     this.evalIndex = 0;
     this.tick = this.startTick - this.preRoll();
     this.scheduledUntil = this.tick;
@@ -245,7 +265,9 @@ export class PracticeEngine {
 
   /** Avança o relógio. Chamar a cada quadro. */
   update() {
+    this.tellMic();
     if (this.status !== 'playing') return;
+    this.checkSuspect();
     const t = now();
     let next: number;
     if (this.opts.mode === 'wait') {
@@ -279,6 +301,41 @@ export class PracticeEngine {
     if (this.tick >= this.endTick || (this.opts.mode === 'wait' && this.pending >= this.steps.length && this.tick >= this.lastStepEnd())) {
       this.finishPass();
     }
+  }
+
+  /** Conta ao microfone quais notas a partitura pede agora. */
+  private tellMic() {
+    const asked = this.opts.mode === 'listen' || this.status === 'finished' || this.status === 'paused' ? [] : this.askedNow();
+    const key = asked.join();
+    if (key === this.asked) return;
+    this.asked = key;
+    mic.expect(asked);
+  }
+
+  private askedNow(): number[] {
+    // o acorde inteiro, mesmo as que já soaram: senão o detector estranharia as notas certas
+    if (this.opts.mode === 'wait') return [...new Set(this.steps[this.pending]?.events.map((e) => e.midi) ?? [])];
+    // no tempo: o que está dentro da janela de acerto, mais o tempo que o som leva para ser analisado
+    const before = this.tempoWindow() + 0.25 * this.ticksPerSec;
+    const after = this.tempoWindow();
+    const out = new Set<number>();
+    for (const s of this.steps) {
+      if (s.t > this.tick + after) break;
+      if (s.t < this.tick - before) continue;
+      for (const ev of s.events) if (!this.hitEvents.has(ev)) out.add(ev.midi);
+    }
+    return [...out];
+  }
+
+  /** Quanto uma nota pode adiantar ou atrasar no modo "no tempo" (ticks). */
+  private tempoWindow(): number {
+    return Math.max(0.16, Math.min(0.32, (0.45 * 60) / this.qpm)) * this.ticksPerSec;
+  }
+
+  /** A tela fechou: o microfone volta a ouvir sem esperar notas desta música. */
+  dispose() {
+    this.asked = '';
+    mic.expect([]);
   }
 
   private lastStepEnd(): number {
@@ -416,14 +473,43 @@ export class PracticeEngine {
     else this.inputTempo(e);
   }
 
-  private isArtifact(e: NoteEvent, expected: number[]): boolean {
+  private soundsUntil(e: NoteEvent, evs: PlayEvent[]): number {
+    return e.time + Math.max(STILL_SOUNDING, this.secAt(Math.max(...evs.map((x) => x.t + x.d))) - this.secAt(evs[0].t) + 0.5);
+  }
+
+  /** Som que o microfone ouviu, mas que é só sobra de uma nota certa (eco, harmônico). */
+  private isArtifact(e: NoteEvent): boolean {
     if (e.source !== 'mic') return false;
-    // eco/rebote de uma nota acertada há pouco
-    const t = e.time;
-    if (this.recentOk.some((r) => r.midi === e.midi && t - r.time < 0.35)) return true;
-    // harmônico de nota esperada ou recém-tocada
-    const sounding = [...expected, ...this.recentOk.filter((r) => t - r.time < 1.5).map((r) => r.midi)];
-    return sounding.some((m) => isHarmonicOf(e.midi, m) || isHarmonicOf(m, e.midi));
+    return this.recentOk.some((r) => {
+      const dt = e.time - r.time;
+      if (r.midi === e.midi) return e.time < r.until;
+      // brilho agudo que nasce junto com o ataque de uma nota certa
+      if (e.midi - r.midi > 12 && Math.abs(dt) < SAME_ATTACK) return true;
+      return dt < HARMONIC_ECHO && related(r.midi, e.midi);
+    });
+  }
+
+  /** O microfone acusa esta tecla, mas ela é só um harmônico de uma nota certa que está soando? (para não pintar de vermelho) */
+  isGhost(midi: number): boolean {
+    const t = now();
+    return this.recentOk.some((r) => t < r.until && related(r.midi, midi)) || (this.opts.mode === 'wait' && this.suspect?.e.midi === midi);
+  }
+
+  /** O passo atual já teve erro? (a tela mostra a tecla certa) */
+  get stuck(): boolean {
+    const step = this.steps[this.pending];
+    return this.opts.mode === 'wait' && !!step && this.stepWrong.has(step.index);
+  }
+
+  private checkSuspect() {
+    const s = this.suspect;
+    if (!s) return;
+    const step = this.steps[this.pending];
+    if (this.opts.mode !== 'wait' || step?.index !== s.step || (this.stepHit.get(s.step)?.size ?? 0) > s.got) this.suspect = null;
+    else if (now() - s.at > SUSPECT_HOLD) {
+      this.suspect = null;
+      this.wrongWait(s.e, step);
+    }
   }
 
   private inputWait(e: NoteEvent) {
@@ -433,13 +519,15 @@ export class PracticeEngine {
     const expected = step.events.map((x) => x.midi);
     if (expected.includes(e.midi)) {
       if (got.has(e.midi)) return;
+      // o mesmo toque não vale duas vezes (nota repetida, ou oitava, no passo seguinte)
+      if (e.source === 'mic' && this.recentOk.some((r) => r.step !== step.index && e.time - r.time < (related(r.midi, e.midi) ? SAME_ATTACK : CHORD_SPREAD))) return;
       // pelo microfone, notas em oitava/harmônico dentro do mesmo acorde são inseparáveis
       // (ex.: Sol3 + Sol4): a detecção de uma vale para as duas
       const also =
         e.source === 'mic' ? expected.filter((m) => m !== e.midi && !got.has(m) && (isHarmonicOf(m, e.midi) || isHarmonicOf(e.midi, m))) : [];
       for (const m of [e.midi, ...also]) {
         got.add(m);
-        this.recentOk.push({ midi: m, time: e.time });
+        this.recentOk.push({ midi: m, time: e.time, step: step.index, until: this.soundsUntil(e, step.events) });
         for (const ev of step.events) if (ev.midi === m) this.hitEvents.add(ev);
       }
       this.stepHit.set(step.index, got);
@@ -452,17 +540,28 @@ export class PracticeEngine {
       return;
     }
     // nota diferente
-    if (this.isArtifact(e, expected)) return;
+    if (this.isArtifact(e)) return;
     // nota do próximo passo tocada antes? (ex.: aluno adiantou) — ignora sem punir
     const nextStep = this.steps[this.pending + 1];
     if (got.size > 0 && nextStep?.events.some((x) => x.midi === e.midi)) return;
+    if (e.source === 'mic' && expected.some((m) => related(m, e.midi))) {
+      // oitava trocada ou só um harmônico da nota certa? espera um instante para ver se ela aparece
+      this.suspect ??= { e, step: step.index, got: got.size, at: now() };
+      return;
+    }
+    this.wrongWait(e, step);
+  }
+
+  private wrongWait(e: NoteEvent, step: PracticeStep) {
+    const got = this.stepHit.get(step.index) ?? new Set<number>();
     this.registerWrong(e.midi, step);
     const want = step.events
       .filter((x) => !got.has(x.midi))
       .map((x) => midiName(x.midi, this.opts.naming, true, this.song.keySig));
     const played = midiName(e.midi, this.opts.naming, true, this.song.keySig);
     const dir = step.events.some((x) => x.midi > e.midi) && !step.events.some((x) => x.midi < e.midi) ? ' (mais agudo →)' : step.events.every((x) => x.midi < e.midi) ? ' (← mais grave)' : '';
-    this.toast('bad', `Você tocou ${played} — procure ${want.join(' + ')}${dir}`);
+    const octave = step.events.some((x) => !got.has(x.midi) && (x.midi - e.midi) % 12 === 0);
+    this.toast('bad', octave ? `Oitava errada: procure ${want.join(' + ')}${dir}` : `Você tocou ${played} — procure ${want.join(' + ')}${dir}`);
     this.emit();
   }
 
@@ -547,7 +646,7 @@ export class PracticeEngine {
       this.stats.bestStreak = Math.max(this.stats.bestStreak, this.stats.streak);
       const dev = (inputTick - (best.st ?? best.t)) / tps;
       this.stats.timing.push(dev);
-      this.recentOk.push({ midi: e.midi, time: e.time });
+      this.recentOk.push({ midi: e.midi, time: e.time, step: -1, until: this.soundsUntil(e, [best]) });
       if (this.recentOk.length > 12) this.recentOk.shift();
       if (Math.abs(dev) < 0.07) this.toast('ok', 'Perfeito!');
       else this.toast('ok', dev < 0 ? 'Um pouco adiantado' : 'Um pouco atrasado');
@@ -557,11 +656,13 @@ export class PracticeEngine {
     }
     // nota errada
     const nearby = this.steps.filter((s) => Math.abs(s.t - inputTick) < win * 2).flatMap((s) => s.events.map((x) => x.midi));
-    if (this.isArtifact(e, nearby)) return;
+    if (this.isArtifact(e) || (e.source === 'mic' && nearby.some((m) => m !== e.midi && related(m, e.midi)))) return;
     const step = this.steps.find((s) => s.t >= inputTick - win) ?? this.steps[this.steps.length - 1];
     if (!step) return;
     this.registerWrong(e.midi, step);
-    this.toast('bad', `${midiName(e.midi, this.opts.naming, true, this.song.keySig)} não estava na partitura aqui`);
+    const name = (m: number) => midiName(m, this.opts.naming, true, this.song.keySig);
+    const want = Math.abs(step.t - inputTick) <= win ? step.events.filter((x) => !this.hitEvents.has(x)).map((x) => name(x.midi)) : [];
+    this.toast('bad', want.length ? `Você tocou ${name(e.midi)} — aqui era ${want.join(' + ')}` : `${name(e.midi)} não estava na partitura aqui`);
     this.emit();
   }
 

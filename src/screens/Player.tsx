@@ -16,6 +16,7 @@ import { BpmInput, BPM_MAX, BPM_MIN } from '../components/BpmInput';
 import { MicButton, MicHelp, Seg, Sheet, Toggle } from '../components/ui';
 import { useStore } from '../lib/store';
 import { back, navigate } from '../lib/router';
+import { midiName } from '../music/theory';
 import { keyboardRange, settings } from '../state/settings';
 import { logPractice, recordActivity, recordSong, starsFor } from '../state/progress';
 import { normalizeRange } from '../components/keyboardLayout';
@@ -129,6 +130,7 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
 
   // entrada -> motor
   useEffect(() => input.on((e) => engine.handleInput(e)), [engine]);
+  useEffect(() => () => engine.dispose(), [engine]);
 
   // microfone: liga automaticamente se a permissão já foi concedida
   useEffect(() => {
@@ -248,12 +250,19 @@ function PlayerInner({ song, query }: { song: Song; query: URLSearchParams }) {
   // marcas no teclado
   const keyMarks = new Map<number, KeyMark>();
   const expected = engine.status === 'finished' ? [] : engine.expected();
-  if (st.showKeyHints && !hideHints) {
-    for (const e of expected) keyMarks.set(e.midi, { hint: e.hand === 'R' ? 'var(--rh)' : 'var(--lh)', label: e.finger ? String(e.finger) : undefined });
+  // depois de um erro, a tecla certa aparece (com o nome) mesmo sem as dicas ligadas
+  if ((st.showKeyHints && !hideHints) || engine.stuck) {
+    for (const e of expected)
+      keyMarks.set(e.midi, {
+        hint: e.hand === 'R' ? 'var(--rh)' : 'var(--lh)',
+        label: engine.stuck ? midiName(e.midi, st.naming, false, song.keySig) : e.finger ? String(e.finger) : undefined,
+      });
   }
   const expSet = new Set(expected.map((e) => e.midi));
-  for (const [m] of input.sounding) {
+  for (const [m, src] of input.sounding) {
     const okNow = expSet.has(m) || engine.events.some((e) => e.midi === m && engine.eventState(e) === 'ok' && Math.abs(engine.tick - e.t) < 960);
+    // harmônico de uma nota certa: o microfone ouve, mas ninguém tocou essa tecla
+    if (!okNow && src === 'mic' && engine.opts.mode !== 'listen' && engine.isGhost(m)) continue;
     keyMarks.set(m, { fill: okNow ? '#4ade80' : engine.opts.mode === 'listen' ? '#a5b4fc' : '#f87171', label: keyMarks.get(m)?.label });
   }
 
