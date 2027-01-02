@@ -26,7 +26,7 @@ Ninguém publica pelo computador. Quem publica é o GitHub:
 | Telas, músicas, lições (`src/`, `public/`) | sim, com dados de exemplo | site |
 | Regras do banco (`firestore.rules`) | não (o link não usa o banco) | regras, na hora |
 | Índices do Firestore | não | **não são publicados** (o app não usa `firestore.indexes.json`) |
-| Configuração do Firebase (`.env.production`) | não (o teste nunca usa a real) | site |
+| Configuração do Firebase (segredo `FIREBASE_CONFIG`) | não (o teste nunca usa a real) | site, na próxima publicação |
 
 ## Testar no computador
 
@@ -49,6 +49,14 @@ No PR que causou o problema, clique em **Revert** e faça o merge do PR novo. Vo
 | Link de teste vazio | Os dados de exemplo (`src/lib/teste.ts`) ficaram para trás: atualize. |
 | Regra nova travou o app | Regras valem na hora: reverta o PR. Antes, teste com `npm run test:rules` ou `npm run local`. |
 | "Conferir se o site no ar..." vermelho | Algum arquivo não chegou. Reexecute o job; se persistir, veja quais linhas dizem `DIFERENTE`. |
+
+## Trocar a chave do Firebase
+
+A configuração fica em Settings → Secrets and variables → Actions → `FIREBASE_CONFIG` (JSON numa linha), nunca no repositório. Sem ela a publicação para antes de mexer no site.
+
+1. Em https://console.cloud.google.com/apis/credentials?project=partitura-live-2jo crie a chave nova, restrita aos sites do app e às APIs Identity Toolkit, Token Service, Cloud Firestore e Cloud Datastore. Entre os sites, inclua `partitura-live-2jo.firebaseapp.com`, usado na janela de login do Google.
+2. Atualize `FIREBASE_CONFIG` com a chave nova e reexecute "Verificar e publicar" na `main`.
+3. Confira o login no site. Só depois de alguns dias apague a chave antiga: apps instalados e abas abertas ainda a usam até atualizar.
 
 ## Domínio
 

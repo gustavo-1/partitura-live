@@ -5,3 +5,6 @@ dist
 .firebase
 *-debug.log
 .teste
+.env
+.env.*
+!.env.example

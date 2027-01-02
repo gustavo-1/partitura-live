@@ -1,7 +1,7 @@
 /**
  * Inicialização preguiçosa do Firebase (só carrega o SDK quando há configuração).
  *
- * Configuração: VITE_FIREBASE_CONFIG (build, .env.production) ou JSON colado em
+ * Configuração: VITE_FIREBASE_CONFIG (build; em produção vem do segredo FIREBASE_CONFIG do GitHub) ou JSON colado em
  * Configurações → avançado. Para testes locais, VITE_FIREBASE_EMULATOR=1 conecta aos
  * emuladores de Auth (9099) e Firestore (8080).
  */
