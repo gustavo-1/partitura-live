@@ -1,5 +1,6 @@
 import { audioCtx, resumeAudio } from './context';
 import { NoteDetector, type DetectorFrame } from './detector';
+import { dueFrames } from './frames';
 
 export type MicState = 'off' | 'starting' | 'on' | 'denied' | 'error' | 'unsupported';
 
@@ -25,6 +26,10 @@ class MicListener {
   private frameListeners = new Set<FrameListener>();
   private sampleListeners = new Set<SampleListener>();
   private notesPaused = 0;
+  private lastTick = 0;
+  /** custo médio de analisar um quadro (ms) */
+  private cost = 0;
+  private expected: number[] = [];
   private stateListeners = new Set<StateListener>();
 
   get supported(): boolean {
@@ -95,8 +100,10 @@ class MicListener {
       });
       this.source = ctx.createMediaStreamSource(this.stream);
       this.detector = new NoteDetector({ sampleRate: ctx.sampleRate, sensitivity: this.sensitivity });
+      this.detector.setExpected(this.expected);
       this.analyser = ctx.createAnalyser();
-      this.analyser.fftSize = this.detector.nLong;
+      // o dobro da janela do detector: a sobra permite recuperar o que passou durante uma travada
+      this.analyser.fftSize = this.detector.nLong * 2;
       this.analyser.smoothingTimeConstant = 0;
       this.source.connect(this.analyser);
       this.buf = new Float32Array(this.analyser.fftSize);
@@ -116,18 +123,39 @@ class MicListener {
     if (!this.analyser || !this.buf || !this.detector) return;
     const ctx = audioCtx();
     this.analyser.getFloatTimeDomainData(this.buf);
-    if (this.sampleListeners.size) this.sampleListeners.forEach((fn) => fn(this.buf!, ctx.sampleRate, ctx.currentTime));
+    const t = ctx.currentTime;
+    const n = this.detector.nLong;
+    const extra = this.buf.length - n;
+    if (this.sampleListeners.size) {
+      const latest = this.buf.subarray(extra);
+      this.sampleListeners.forEach((fn) => fn(latest, ctx.sampleRate, t));
+    }
     if (this.notesPaused > 0) return;
-    const frame = this.detector.process(this.buf, ctx.currentTime);
-    for (const o of frame.onsets) o.time -= this.latency;
-    this.lastFrame = frame;
-    this.frameListeners.forEach((fn) => fn(frame));
+    const due = dueFrames(this.lastTick, t, extra / ctx.sampleRate);
+    this.lastTick = t;
+    // aparelho lento demais para a análise: recuperar quadros só o atrasaria mais
+    const frames = this.cost > 8 ? due.slice(-1) : due;
+    const t0 = performance.now();
+    for (const at of frames) {
+      const start = Math.max(0, extra - Math.round((t - at) * ctx.sampleRate));
+      const frame = this.detector.process(this.buf.subarray(start, start + n), at);
+      for (const o of frame.onsets) o.time -= this.latency;
+      this.lastFrame = frame;
+      this.frameListeners.forEach((fn) => fn(frame));
+    }
+    if (frames.length) this.cost = this.cost * 0.95 + ((performance.now() - t0) / frames.length) * 0.05;
   }
 
   /** O app vai tocar estas notas: não as conte como tocadas pelo usuário. */
   ignoreNotes(midis: number[], until: number) {
     if (!this.detector) return;
     for (const m of midis) this.detector.ignoreNote(m, until);
+  }
+
+  /** Notas que a partitura pede agora: o detector as confere com mais cuidado. */
+  expect(midis: number[]) {
+    this.expected = midis;
+    this.detector?.setExpected(midis);
   }
 
   suppress(until: number) {

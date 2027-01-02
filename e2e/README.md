@@ -12,6 +12,7 @@ node e2e/community.mjs     # Eva importa uma partitura; Davi (sem ser amigo) vê
 node e2e/cloud-songs.mjs   # visitante importa partitura, cria conta, música chega em outro aparelho e é enviada a uma amiga
 node e2e/import-midi.mjs   # MIDI com vários instrumentos: escolha de trilhas, fidelidade, original × convertida, refazer, bpm digitado
 node e2e/note-map.mjs      # notas-guia: mapa pauta ↔ teclado, treino em etapas, explicação ao errar, domínio, pergunta inversa
+node e2e/piano-mic.mjs     # teclado pelo microfone: notas certas avançam, oitava errada é avisada e a tecla certa aparece
 node e2e/reading.mjs       # modo Ler: dicas em etapas, erro sem entregar a resposta, resumo, treino das notas que travaram e volta
 node e2e/guitar.mjs        # violão: seletor, missões, música com batida e cifra, tocar junto, lição, dicionário, afinador (microfone simulado), minuto de trocas
 node e2e/guitar-mic.mjs    # violão pelo microfone: "Acorde a acorde", conferir o acorde na lição, trocas contadas, gravar no "Tocar junto" e autoavaliação
@@ -21,6 +22,6 @@ node e2e/coach.mjs         # comentário do fim do exercício: piano (nota troca
 node e2e/cifra.mjs         # colar uma cifra: achar acordes, capotraste, editar, tocar no violão, partitura no piano, apagar; a letra não fica guardada
 ```
 
-Os scripts de violão não precisam dos emuladores (usam o app como visitante), mas `guitar-mic.mjs`, `guitar-strum.mjs` e `guitar-review.mjs` precisam do **ffmpeg**: o microfone simulado toca um Sol maior montado com as próprias amostras de nylon do app (`e2e/guitarAudio.mjs`). Em `guitar-strum.mjs`, cada clique do metrônomo vira uma batida no "microfone", e a batida nova corta a anterior, como numa corda de verdade.
+Os scripts de violão não precisam dos emuladores (usam o app como visitante), mas `piano-mic.mjs`, `guitar-mic.mjs`, `guitar-strum.mjs` e `guitar-review.mjs` precisam do **ffmpeg**: o microfone simulado toca um Sol maior montado com as próprias amostras de nylon do app (`e2e/guitarAudio.mjs`). Em `guitar-strum.mjs`, cada clique do metrônomo vira uma batida no "microfone", e a batida nova corta a anterior, como numa corda de verdade.
 
 Os scripts criam contas com e-mails novos a cada execução. `e2e/chat.mjs`, `e2e/import-midi.mjs`, `e2e/note-map.mjs` e os de violão terminam com código 1 se alguma verificação falhar; defina `SHOTS=pasta` para salvar capturas de tela.
