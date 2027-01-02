@@ -154,6 +154,58 @@ describe.skipIf(!hasFfmpeg)('teclado pelo microfone (amostras reais de piano)', 
     expect(s.seen / s.wrongs, JSON.stringify(s)).toBeGreaterThan(0.85);
   });
 
+  /** Toca os acordes `want`, um por passo; `played(i)` diz quais teclas foram de fato apertadas. */
+  function playChords(want: number[][], played: (i: number) => number[], c: Setup, seed: number, spread = 0.03) {
+    const r = rng(seed * 31 + 7);
+    const engine = makeEngine('ode-alegria', ['R'], 'wait');
+    const base = engine.steps[0];
+    engine.steps = want.map((ms, i) => ({ ...base, index: i, t: i * 960, events: ms.map((midi) => ({ ...base.events[0], midi, t: i * 960, d: 900, elId: 1000 + i })) })) as typeof engine.steps;
+    clock.t = 0;
+    const { room, run } = listen(c, seed, (midi, time) => engine.handleInput({ type: 'on', midi, time, source: 'mic', velocity: 0.7 }), () => engine.update());
+    run(0.5);
+    engine.start();
+    const ok: boolean[] = [];
+    const warned: boolean[] = [];
+    for (let i = 0; i < want.length; i++) {
+      const before = engine.stats.wrong;
+      const at = room.time + 0.005;
+      for (const m of played(i)) room.play(m, at + r() * spread, 0.8, 1 - (c.dyn ?? 0.35) * r());
+      run(at + 1.1 + spread);
+      ok.push(engine.pending > i);
+      warned.push(engine.stats.wrong > before);
+      engine.pending = i + 1;
+    }
+    return { ok, warned };
+  }
+  // Dó, Lá m, Fá, Sol, Dó, Dó, Mi m, Ré m
+  const ROOTS: [number, number[]][] = [[0, [0, 4, 7]], [9, [0, 3, 7]], [5, [0, 4, 7]], [7, [0, 4, 7]], [0, [0, 4, 7]], [0, [0, 4, 7]], [4, [0, 3, 7]], [2, [0, 3, 7]]];
+  const chords = (left: 'nada' | 'baixo' | 'oitava' | 'acorde') =>
+    ROOTS.map(([r, q]) => {
+      const tri = (from: number) => q.map((x) => from + ((r + x) % 12));
+      const bass = { nada: [], baixo: [36 + r], oitava: [36 + r, 48 + r], acorde: tri(48) }[left];
+      return [...bass, ...tri(60)].sort((a, b) => a - b);
+    });
+
+  it.each(['nada', 'baixo', 'oitava', 'acorde'] as const)('acordes de três notas na direita, esquerda com: %s', (left) => {
+    const want = chords(left);
+    for (const [setup, spread] of [[{ room: PHONE }, 0.03], [{ room: PHONE, dyn: 0.6 }, 0.3]] as [Setup, number][]) {
+      const s = playChords(want, (i) => want[i], setup, 3, spread);
+      // antes desta versão, com baixo na esquerda, metade destes acordes não era reconhecida
+      expect(s.ok.filter((x) => !x).length, JSON.stringify(s)).toBeLessThanOrEqual(1);
+      expect(s.warned.filter((x) => x).length, JSON.stringify(s)).toBeLessThanOrEqual(1);
+    }
+  });
+
+  // Limites conhecidos do microfone: com a mesma nota dobrada uma oitava abaixo ('acorde'), ou com a tecla
+  // errada em cima de um harmônico do baixo, a troca às vezes não é notada (ou só não é aceita, sem aviso).
+  it.each([['nada', 7, 0], ['baixo', 6, 0], ['acorde', 5, 3]] as const)('tecla trocada pela vizinha no meio do acorde, esquerda com: %s', (left, minWarned, maxOk) => {
+    const want = chords(left);
+    // troca a nota do meio da mão direita
+    const s = playChords(want, (i) => want[i].map((m, k) => (k === want[i].length - 2 ? m + (want[i].includes(m + 1) ? -1 : 1) : m)), { room: PHONE }, 5);
+    expect(s.warned.filter((x) => x).length, JSON.stringify(s)).toBeGreaterThanOrEqual(minWarned);
+    expect(s.ok.filter((x) => x).length, JSON.stringify(s)).toBeLessThanOrEqual(maxOk);
+  });
+
   it('oitava errada: diz que o nome está certo e onde procurar', () => {
     const engine = makeEngine('ode-alegria', ['R'], 'wait');
     clock.t = 0;

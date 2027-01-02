@@ -73,6 +73,8 @@ const CHORD_SPREAD = 0.05;
 const STILL_SOUNDING = 1.5;
 /** quanto esperar pela nota certa antes de avisar que a oitava está errada (s) */
 const SUSPECT_HOLD = 0.2;
+/** tempo à espera de uma nota dobrada na oitava antes de aceitar o acorde sem ela (s) */
+const OCTAVE_HOLD = 0.3;
 /** harmônicos de uma nota certa aparecem junto com o ataque dela (s) */
 const HARMONIC_ECHO = 0.5;
 /** mesma tecla, ou uma é harmônico da outra (o microfone pode confundir) */
@@ -208,6 +210,9 @@ export class PracticeEngine {
     this.measureErrors = {};
     this.mistakes = [];
     this.suspect = null;
+    this.octaveWait = null;
+    this.wrongAt = -1e9;
+    this.faint = [];
     this.recentOk = [];
     this.evalIndex = 0;
     this.tick = this.startTick - this.preRoll();
@@ -268,6 +273,7 @@ export class PracticeEngine {
     this.tellMic();
     if (this.status !== 'playing') return;
     this.checkSuspect();
+    this.checkOctaves();
     const t = now();
     let next: number;
     if (this.opts.mode === 'wait') {
@@ -501,6 +507,14 @@ export class PracticeEngine {
     return this.opts.mode === 'wait' && !!step && this.stepWrong.has(step.index);
   }
 
+  /** última nota certa do passo, à espera das oitavas que o microfone pode não separar */
+  private octaveWait: { e: NoteEvent; step: number; at: number } | null = null;
+
+  /** sons do passo atual descartados por parecerem brilho de uma nota certa */
+  private faint: { e: NoteEvent; step: number }[] = [];
+  /** quando se ouviu o último erro: no mesmo acorde, a oitava que falta não é perdoada */
+  private wrongAt = -1e9;
+
   private checkSuspect() {
     const s = this.suspect;
     if (!s) return;
@@ -512,6 +526,32 @@ export class PracticeEngine {
     }
   }
 
+  private markHit(step: PracticeStep, got: Set<number>, midi: number, e: NoteEvent) {
+    got.add(midi);
+    this.recentOk.push({ midi, time: e.time, step: step.index, until: this.soundsUntil(e, step.events) });
+    for (const ev of step.events) if (ev.midi === midi) this.hitEvents.add(ev);
+  }
+
+  /**
+   * Nota dobrada uma oitava acima de outra do mesmo acorde: todo o som dela coincide com o da grave, e o
+   * microfone às vezes não a separa. Se só faltar isso e nada errado foi ouvido, o acorde vale.
+   */
+  private checkOctaves() {
+    const w = this.octaveWait;
+    if (!w || now() - w.at < OCTAVE_HOLD) return;
+    this.octaveWait = null;
+    const step = this.steps[this.pending];
+    const got = this.stepHit.get(w.step);
+    if (this.opts.mode !== 'wait' || step?.index !== w.step || !got || this.suspect) return;
+    const left = step.events.map((x) => x.midi).filter((m) => !got.has(m));
+    // um som descartado como brilho das outras notas, mas bem ao lado da que falta: era a tecla vizinha
+    const near = this.faint.find((f) => f.step === w.step && w.at - f.e.time < 0.6 && left.some((m) => Math.abs(m - f.e.midi) <= 2));
+    if (near) return this.wrongWait(near.e, step);
+    if (!left.length || !left.every((m) => got.has(m - 12) || got.has(m - 24))) return;
+    for (const m of left) this.markHit(step, got, m, w.e);
+    this.completeStep(step);
+  }
+
   private inputWait(e: NoteEvent) {
     const step = this.steps[this.pending];
     if (!step) return;
@@ -521,15 +561,8 @@ export class PracticeEngine {
       if (got.has(e.midi)) return;
       // o mesmo toque não vale duas vezes (nota repetida, ou oitava, no passo seguinte)
       if (e.source === 'mic' && this.recentOk.some((r) => r.step !== step.index && e.time - r.time < (related(r.midi, e.midi) ? SAME_ATTACK : CHORD_SPREAD))) return;
-      // pelo microfone, notas em oitava/harmônico dentro do mesmo acorde são inseparáveis
-      // (ex.: Sol3 + Sol4): a detecção de uma vale para as duas
-      const also =
-        e.source === 'mic' ? expected.filter((m) => m !== e.midi && !got.has(m) && (isHarmonicOf(m, e.midi) || isHarmonicOf(e.midi, m))) : [];
-      for (const m of [e.midi, ...also]) {
-        got.add(m);
-        this.recentOk.push({ midi: m, time: e.time, step: step.index, until: this.soundsUntil(e, step.events) });
-        for (const ev of step.events) if (ev.midi === m) this.hitEvents.add(ev);
-      }
+      this.markHit(step, got, e.midi, e);
+      if (e.source === 'mic' && now() - this.wrongAt > OCTAVE_HOLD) this.octaveWait = { e, step: step.index, at: now() };
       this.stepHit.set(step.index, got);
       while (this.recentOk.length > 12) this.recentOk.shift();
       if (expected.every((m) => got.has(m))) this.completeStep(step);
@@ -540,7 +573,11 @@ export class PracticeEngine {
       return;
     }
     // nota diferente
-    if (this.isArtifact(e)) return;
+    if (this.isArtifact(e)) {
+      if (got.size) this.faint.push({ e, step: step.index });
+      if (this.faint.length > 8) this.faint.shift();
+      return;
+    }
     // nota do próximo passo tocada antes? (ex.: aluno adiantou) — ignora sem punir
     const nextStep = this.steps[this.pending + 1];
     if (got.size > 0 && nextStep?.events.some((x) => x.midi === e.midi)) return;
@@ -553,6 +590,8 @@ export class PracticeEngine {
   }
 
   private wrongWait(e: NoteEvent, step: PracticeStep) {
+    this.octaveWait = null;
+    this.wrongAt = now();
     const got = this.stepHit.get(step.index) ?? new Set<number>();
     this.registerWrong(e.midi, step);
     const want = step.events

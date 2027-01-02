@@ -1,4 +1,5 @@
 import { FFT, hann } from './fft';
+import { ChordFit } from './chordFit';
 
 /**
  * Detector polifônico de notas de piano a partir do microfone.
@@ -82,6 +83,18 @@ const RESTRIKE_PEAK_FRAC = 0.2; // re-toque precisa atingir 20% (-7 dB) do pico 
 const ATTACK_FILL = 0.08; // depois de avisar um ataque, a janela ainda leva este tempo (s) para se encher com ele
 const NOISE_RISE = 0.02; // subida do piso de ruído por segundo
 // nota pedida pela partitura: limites mais baixos, porque só se confere uma hipótese
+/** num acorde: abaixo disso a nota pedida é só harmônico das outras; acima de SURE, soou com certeza */
+const SHARE_MIN = 0.1;
+const SHARE_SURE = 0.25;
+const CHORD_WAIT = 0.05;
+/** a divisão do acorde é feita até este tempo depois do último ataque (s) */
+const SHARE_FOR = 0.45;
+/** parte própria mantida por este tempo: a nota vale mesmo sem ataque nítido (s) */
+const SURE_HOLD = 0.1;
+/** tempo para a janela separar teclas vizinhas depois de um ataque (s) */
+const SETTLE = 0.06;
+/** por quanto tempo uma nota já tocada ainda entra na conta do acorde seguinte (s) */
+const STILL_RINGING = 2.5;
 const RISE_ASKED = 2;
 const ONSET_MIN_ASKED = 0.004;
 const RESTRIKE_PEAK_ASKED = 0.04;
@@ -154,6 +167,14 @@ export class NoteDetector {
   lastDetected: number[] = [];
   /** notas que a partitura pede agora (podem ser confirmadas com menos evidência) */
   private expected = new Set<number>();
+  /** parte do som do acorde que só esta nota explica (0–1, relativa à mais forte) */
+  private share = new Map<number, number>();
+  private chordFit: ChordFit;
+  /** desde quando cada nota do acorde tem parte própria no som, e o último crescimento da fundamental */
+  private sureFrom = new Map<number, number>();
+  /** último ataque nítido de cada nota MIDI */
+  private attack = new Float64Array(128).fill(-1e9);
+  private fundRise = new Float64Array(128).fill(-1e9);
   private askedAt = new Map<number, number>();
   private noiseRms = 0.001;
   private lastTime = 0;
@@ -198,6 +219,7 @@ export class NoteDetector {
     const maxBin = this.nLong / 2 - 2;
     const fMax = Math.min(8000, this.sampleRate / 2 - 200);
     this.cands = [];
+    this.chordFit = new ChordFit(binHz, fMax);
     for (let m = this.minMidi; m <= this.maxMidi; m++) {
       const f0 = a4 * Math.pow(2, (m - 69) / 12);
       const B = Math.max(0.00008, 0.0003 * Math.pow(2, (m - 60) / 18));
@@ -244,6 +266,10 @@ export class NoteDetector {
     this.lastOnset.fill(-1e9);
     this.riseTime.fill(-1e9);
     this.reported.fill(-1e9);
+    this.fundRise.fill(-1e9);
+    this.attack.fill(-1e9);
+    this.sureFrom.clear();
+    this.share.clear();
   }
 
   /**
@@ -373,6 +399,9 @@ export class NoteDetector {
       if (time - this.lastOnset[i] < 0.3 && energy[i] > this.onsetPeak[i]) this.onsetPeak[i] = energy[i];
     }
 
+    this.share.clear();
+    if (!gated && this.expected.size > 1) this.shareOut(time, pEnergy, eMax);
+
     if (!gated && this.expected.size) {
       for (const m of this.expected) if (!detSet.has(m) && this.confirm(m, time, pEnergy, eMax, detSet)) {
         detSet.add(m);
@@ -398,14 +427,33 @@ export class NoteDetector {
       if (wasActive && energy[i] < this.onsetPeak[i] * (asked ? RESTRIKE_PEAK_ASKED : RESTRIKE_PEAK_FRAC)) continue;
       if (time - this.lastOnset[i] < 0.1) continue;
       if (rise < this.suppressUntil) continue;
+      // acorde: os parciais desta nota já se explicam pelas outras? espera a janela encher para decidir
+      if (asked && this.share.has(m) && (this.share.get(m)! < SHARE_MIN || time - rise < CHORD_WAIT)) continue;
       if (!asked && this.partOfLower(i, time, pEnergy, eMax)) continue;
       const ign = this.ignored.get(m);
       if (ign && time < ign) continue;
       this.lastOnset[i] = rise;
       this.reported[i] = time;
+      this.attack[m] = time;
       this.onsetPeak[i] = energy[i];
       onsets.push({ midi: m, time: rise - ONSET_DELAY, strength: this.salNorm[i] });
     }
+    // acorde cheio: a nota (pedida, ou a vizinha tocada no lugar dela) tem parte própria no som há vários quadros, mas os testes acima não a separaram
+    // (só completa um acorde que já tem alguma nota reconhecida: ruído sozinho não vira nota)
+    const begun = [...this.expected].some((m) => time - (this.attack[m] ?? -1e9) < 0.5);
+    for (const [m, v] of this.share) {
+      if (!begun) break;
+      const i = m - this.minMidi;
+      if (v < SHARE_SURE) this.sureFrom.delete(m);
+      else if (!this.sureFrom.has(m)) this.sureFrom.set(m, time);
+      const since = this.sureFrom.get(m);
+      if (since === undefined || time - since < SURE_HOLD || this.fundRise[i] < since - 0.1 || this.fundRise[i] < time - 0.3) continue;
+      if (this.reported[i] > this.fundRise[i] - 0.4 || this.fundRise[i] < this.suppressUntil || time < (this.ignored.get(m) ?? 0)) continue;
+      this.lastOnset[i] = this.reported[i] = time;
+      this.onsetPeak[i] = energy[i];
+      onsets.push({ midi: m, time: time - SURE_HOLD - ONSET_DELAY, strength: this.salNorm[i] });
+    }
+    for (const m of this.sureFrom.keys()) if (!this.share.has(m)) this.sureFrom.delete(m);
     this.activeSet = newActive;
 
     return {
@@ -665,6 +713,59 @@ export class NoteDetector {
     return false;
   }
 
+  /**
+   * Divide o espectro entre as notas do acorde pedido, as teclas vizinhas (para o erro ter para onde ir)
+   * e as que ainda soam de antes. Guarda em `share` a parte de cada nota pedida, relativa à mais forte.
+   */
+  private shareOut(time: number, pEnergy: Float64Array, eMax: number): void {
+    const binHz = this.sampleRate / this.nLong;
+    const asked = [...this.expected].filter((m) => m >= this.minMidi && m <= this.maxMidi);
+    if (!asked.some((m) => time - this.riseTime[m - this.minMidi] < SHARE_FOR)) return;
+    const all = new Set(asked);
+    for (const m of asked) all.add(m - 1).add(m + 1);
+    for (let j = 0; j < this.cands.length; j++) if (time - this.reported[j] < STILL_RINGING) all.add(this.cands[j].midi);
+    const midis = [...all];
+    const a = this.chordFit.fit(this.magLong, midis, this.tuningRatio);
+    const top = Math.max(...asked.map((_, i) => a[i]));
+    if (!(top > 0)) return;
+    const part = new Map(midis.map((m, i) => [m, a[i] / top]));
+    for (const m of asked) for (const v of [m - 1, m, m + 1]) {
+      const i = v - this.minMidi;
+      if (i >= 0 && i < this.cands.length && this.rise(i, 0, time, pEnergy, eMax) >= RISE_ASKED) this.fundRise[i] = time;
+    }
+    // enquanto a janela se enche com o último ataque, teclas vizinhas ainda se misturam
+    const settled = asked.every((m) => time - this.riseTime[m - this.minMidi] > SETTLE);
+    for (const m of asked) {
+      const own = part.get(m)!;
+      let taken = false;
+      for (const v of [m - 1, m + 1]) {
+        if (this.expected.has(v)) continue;
+        const p = part.get(v)!;
+        const i = v - this.minMidi;
+        if (p > own) taken = true;
+        // sobra de harmônicos de um baixo do acorde também parece a vizinha: sem a fundamental dela, ou
+        // se ela mesma é um desses harmônicos, não prova nada
+        if (i < 0 || i >= this.cands.length || asked.some((e) => isHarmonicOf(v, e))) continue;
+        if (this.magLong[Math.round((this.cands[i].f0 * this.tuningRatio) / binHz)] < 0.6 * p * top) continue;
+        // a vizinha acabou de soar e explica boa parte do que se ouviu? então foi ela, e esta é só a
+        // oitava de outra nota do acorde. (Nos graves os vizinhos são próximos demais para saber.)
+        if (v < 52 || p < Math.max(SHARE_SURE, own * 0.4)) continue;
+        if (time - this.fundRise[i] > 0.4 || time - (this.askedAt.get(m) ?? -1e9) < 0.25) continue;
+        taken = true;
+        if (settled) this.share.set(v, p);
+      }
+      this.share.set(m, taken ? 0 : own);
+    }
+  }
+
+  /** A nota `a` acabou de soar, com parciais graves bem mais fortes que os da nota `b`? */
+  private louder(a: number, b: number, time: number, pEnergy: Float64Array, eMax: number): boolean {
+    if (a < 0 || a >= this.cands.length) return false;
+    let n = 0;
+    for (let h = 0; h < 3; h++) if (this.fresh(a, h, time, pEnergy, eMax) && pEnergy[a * RISE_PARTIALS + h] > 2 * pEnergy[b * RISE_PARTIALS + h]) n++;
+    return n >= 2;
+  }
+
   /** Confere se a nota pedida `m` acabou de ser tocada, mesmo sem ter sido achada na busca geral. */
   private confirm(m: number, time: number, pEnergy: Float64Array, eMax: number, detected: Set<number>): boolean {
     const i = m - this.minMidi;
@@ -675,6 +776,10 @@ export class NoteDetector {
     if (n < Math.min(m < 84 ? 3 : 2, np)) return false;
     // quem tocou foi a oitava de cima? então faltam os parciais ímpares
     if (!this.fresh(i, 0, time, pEnergy, eMax) && !(m < 52 && this.fresh(i, 2, time, pEnergy, eMax))) return false;
+    // quem tocou foi a tecla vizinha? (num acorde, o harmônico de outra nota pode cair bem em cima desta)
+    for (const off of [-2, -1, 1, 2]) if (!this.expected.has(m + off) && this.louder(i + off, i, time, pEnergy, eMax)) return false;
+    // acorde: a divisão do espectro entre todas as notas já diz que esta soou por conta própria
+    if ((this.share.get(m) ?? 0) >= SHARE_SURE) return true;
     // quem tocou foi uma nota mais grave, e esta é só um harmônico dela?
     for (const off of [12, 19, 24]) {
       const d = i - off;
