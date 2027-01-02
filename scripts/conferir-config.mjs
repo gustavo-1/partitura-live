@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Impede publicar o site sem login e sincronização: confere se a configuração do Firebase
- * (VITE_FIREBASE_CONFIG) existe, está completa e entrou no build. Nunca mostra os valores.
+ * (VITE_FIREBASE_CONFIG) existe, está completa, tem uma chave deste projeto e entrou no build. Nunca mostra os valores.
  * Uso: node scripts/conferir-config.mjs PASTA
  */
 import { readdirSync, readFileSync } from 'node:fs';
@@ -26,6 +26,21 @@ for (const campo of ['apiKey', 'authDomain', 'projectId', 'appId']) {
 }
 const projeto = JSON.parse(readFileSync('.firebaserc', 'utf8')).projects.default;
 if (config.projectId !== projeto) parar(`a configuração é de outro projeto (esperado: ${projeto}).`);
+// A chave precisa ser deste projeto: com a de outro, o site abre, mas o login falha.
+// O número do projeto é o meio do appId (1:NÚMERO:web:...).
+const numero = String(config.appId).split(':')[1];
+const site = (process.env.SITE ?? `https://${config.authDomain}`).replace(/\/?$/, '/');
+let resposta;
+try {
+  resposta = await fetch('https://identitytoolkit.googleapis.com/v1/projects', {
+    headers: { 'x-goog-api-key': config.apiKey, referer: site },
+    signal: AbortSignal.timeout(20000),
+  });
+} catch {
+  parar('não consegui falar com o Google para conferir a chave; reexecute a publicação.');
+}
+if (!resposta.ok) parar(`o Google recusou a chave para ${site} (HTTP ${resposta.status}).`);
+if ((await resposta.json()).projectId !== numero) parar('a chave é de outro projeto do Google.');
 const js = readdirSync(pasta).filter((f) => f.endsWith('.js')).map((f) => readFileSync(join(pasta, f), 'utf8'));
 if (!js.some((t) => t.includes(config.apiKey))) parar('a configuração do Firebase não entrou no site montado.');
 console.log('Configuração do Firebase presente no site montado.');
